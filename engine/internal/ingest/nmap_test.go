@@ -16,19 +16,19 @@ func findByPort(fs []model.Finding, host string, port int) *model.Finding {
 }
 
 func TestParseNmapOpenPortsOnly(t *testing.T) {
-	fs, err := ParseNmap("../../testdata/nmap-sample.xml")
+	res, err := ParseNmap("../../testdata/nmap-sample.xml")
 	if err != nil {
 		t.Fatalf("ParseNmap: %v", err)
 	}
 	// 3 open ports on .5, 1 open on .6; the one closed port is skipped.
-	if len(fs) != 4 {
-		t.Fatalf("expected 4 findings (closed port skipped), got %d", len(fs))
+	if len(res.Findings) != 4 {
+		t.Fatalf("expected 4 findings (closed port skipped), got %d", len(res.Findings))
 	}
 }
 
 func TestParseNmapCVEExtractionAndSeverity(t *testing.T) {
-	fs, _ := ParseNmap("../../testdata/nmap-sample.xml")
-	https := findByPort(fs, "10.10.10.5", 443)
+	res, _ := ParseNmap("../../testdata/nmap-sample.xml")
+	https := findByPort(res.Findings, "10.10.10.5", 443)
 	if https == nil {
 		t.Fatal("no finding for 10.10.10.5:443")
 	}
@@ -49,8 +49,8 @@ func TestParseNmapCVEExtractionAndSeverity(t *testing.T) {
 }
 
 func TestParseNmapPlainPortIsInfo(t *testing.T) {
-	fs, _ := ParseNmap("../../testdata/nmap-sample.xml")
-	ssh := findByPort(fs, "10.10.10.5", 22)
+	res, _ := ParseNmap("../../testdata/nmap-sample.xml")
+	ssh := findByPort(res.Findings, "10.10.10.5", 22)
 	if ssh == nil {
 		t.Fatal("no ssh finding")
 	}
@@ -59,5 +59,20 @@ func TestParseNmapPlainPortIsInfo(t *testing.T) {
 	}
 	if ssh.Severity != model.SeverityInfo {
 		t.Errorf("expected info severity for a plain open port, got %s", ssh.Severity)
+	}
+}
+
+func TestParseNmapEmitsHostAlias(t *testing.T) {
+	res, _ := ParseNmap("../../testdata/nmap-sample.xml")
+	// host .5 carries hostname web.example.com; that link must be reported.
+	found := false
+	for _, a := range res.HostAliases {
+		if (a[0] == "10.10.10.5" && a[1] == "web.example.com") ||
+			(a[1] == "10.10.10.5" && a[0] == "web.example.com") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("expected a 10.10.10.5<->web.example.com alias, got %v", res.HostAliases)
 	}
 }

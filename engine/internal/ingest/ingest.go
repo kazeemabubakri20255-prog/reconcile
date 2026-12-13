@@ -3,19 +3,21 @@
 package ingest
 
 import (
-	"crypto/sha1"
-	"encoding/hex"
 	"net"
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/kazeemabubakri20255-prog/reconcile/engine/internal/model"
 )
 
-// makeID builds a stable 12-hex identifier from the given parts. The same
-// inputs always yield the same id, which the Phase 3 dedupe step relies on.
-func makeID(parts ...string) string {
-	h := sha1.Sum([]byte(strings.ToLower(strings.Join(parts, "|"))))
-	return hex.EncodeToString(h[:])[:12]
+// ScanResult is what one parsed scan file yields: the findings, plus any host
+// identity links observed in the file (hostname <-> IP). The dedupe step uses
+// those links to recognize that two findings target the same host even when
+// one names it by hostname and the other by IP.
+type ScanResult struct {
+	Findings    []model.Finding
+	HostAliases [][2]string
 }
 
 // ptr returns a pointer to v. Handy for the many optional (nullable) fields in

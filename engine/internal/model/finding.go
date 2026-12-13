@@ -3,6 +3,12 @@
 // layer. The JSON tags here MUST match schema/finding.schema.json exactly.
 package model
 
+import (
+	"crypto/sha1"
+	"encoding/hex"
+	"strings"
+)
+
 // Severity is the impact rating of a finding.
 type Severity string
 
@@ -85,4 +91,12 @@ type Report struct {
 	SchemaVersion string    `json:"schema_version"`
 	GeneratedBy   string    `json:"generated_by"`
 	Findings      []Finding `json:"findings"`
+}
+
+// MakeID builds a stable 12-hex identifier from the given parts. The same
+// inputs always yield the same id; the ingest step uses it to name findings
+// and the dedupe step uses it to name merged findings.
+func MakeID(parts ...string) string {
+	h := sha1.Sum([]byte(strings.ToLower(strings.Join(parts, "|"))))
+	return hex.EncodeToString(h[:])[:12]
 }

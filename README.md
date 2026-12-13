@@ -50,8 +50,8 @@ shape (see the schema for the full definition):
 ## Roadmap
 
 - [x] **Phase 1 — Skeleton + Finding schema** · shared contract, Go + Python scaffolds
-- [ ] **Phase 2 — Ingest + normalize** · Nmap XML and Nuclei JSON parsers
-- [ ] **Phase 3 — Dedupe engine** · merge findings reported by more than one tool
+- [x] **Phase 2 — Ingest + normalize** · Nmap XML and Nuclei JSON parsers
+- [x] **Phase 3 — Dedupe engine** · merge findings reported by more than one tool
 - [ ] **Phase 4 — Enrich** · CVSS, CVE and MITRE ATT&CK mapping
 - [ ] **Phase 5 — Blue-team knowledge base** · curated detection + remediation
 - [ ] **Phase 6 — Render** · Markdown → polished HTML report (optional PDF)

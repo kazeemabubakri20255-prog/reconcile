@@ -6,6 +6,7 @@ import (
 	"os"
 	"sort"
 
+	"github.com/kazeemabubakri20255-prog/reconcile/engine/internal/dedupe"
 	"github.com/kazeemabubakri20255-prog/reconcile/engine/internal/ingest"
 	"github.com/kazeemabubakri20255-prog/reconcile/engine/internal/model"
 	"github.com/spf13/cobra"
@@ -15,16 +16,19 @@ var (
 	nmapPath   string
 	nucleiPath string
 	outPath    string
+	noDedup    bool
 )
 
 var ingestCmd = &cobra.Command{
 	Use:   "ingest",
-	Short: "Parse scanner output into one normalized findings document",
+	Short: "Parse scanner output into one normalized, deduplicated findings document",
 	Long: `Ingest reads machine-readable scanner output, normalizes every result
-into the shared Finding shape, and writes a single JSON document.
+into the shared Finding shape, merges duplicates reported by more than one
+tool, and writes a single JSON document.
 
 At least one input (--nmap or --nuclei) is required. Output goes to --out, or
-to stdout when --out is omitted.`,
+to stdout when --out is omitted. Pass --no-dedup to see the raw findings before
+merging.`,
 	RunE: runIngest,
 }
 
@@ -32,6 +36,7 @@ func init() {
 	ingestCmd.Flags().StringVar(&nmapPath, "nmap", "", "path to an Nmap XML file (-oX)")
 	ingestCmd.Flags().StringVar(&nucleiPath, "nuclei", "", "path to a Nuclei JSON/JSONL file")
 	ingestCmd.Flags().StringVarP(&outPath, "out", "o", "", "output file (default: stdout)")
+	ingestCmd.Flags().BoolVar(&noDedup, "no-dedup", false, "skip merging duplicate findings")
 	rootCmd.AddCommand(ingestCmd)
 }
 
@@ -41,20 +46,28 @@ func runIngest(cmd *cobra.Command, args []string) error {
 	}
 
 	var findings []model.Finding
+	var aliases [][2]string
 
 	if nmapPath != "" {
-		fs, err := ingest.ParseNmap(nmapPath)
+		r, err := ingest.ParseNmap(nmapPath)
 		if err != nil {
 			return err
 		}
-		findings = append(findings, fs...)
+		findings = append(findings, r.Findings...)
+		aliases = append(aliases, r.HostAliases...)
 	}
 	if nucleiPath != "" {
-		fs, err := ingest.ParseNuclei(nucleiPath)
+		r, err := ingest.ParseNuclei(nucleiPath)
 		if err != nil {
 			return err
 		}
-		findings = append(findings, fs...)
+		findings = append(findings, r.Findings...)
+		aliases = append(aliases, r.HostAliases...)
+	}
+
+	rawCount := len(findings)
+	if !noDedup {
+		findings = dedupe.Merge(findings, aliases)
 	}
 
 	// Stable ordering: severity (high to low), then host, then title.
@@ -88,6 +101,11 @@ func runIngest(cmd *cobra.Command, args []string) error {
 	if err := os.WriteFile(outPath, data, 0o644); err != nil {
 		return fmt.Errorf("write output: %w", err)
 	}
-	fmt.Fprintf(os.Stderr, "wrote %d findings to %s\n", len(findings), outPath)
+	if noDedup {
+		fmt.Fprintf(os.Stderr, "wrote %d findings to %s\n", len(findings), outPath)
+	} else {
+		fmt.Fprintf(os.Stderr, "wrote %d findings to %s (%d raw, %d merged away)\n",
+			len(findings), outPath, rawCount, rawCount-len(findings))
+	}
 	return nil
 }

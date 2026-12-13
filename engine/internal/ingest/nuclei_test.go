@@ -18,18 +18,18 @@ func findByTemplate(fs []model.Finding, tmpl string) *model.Finding {
 }
 
 func TestParseNucleiCount(t *testing.T) {
-	fs, err := ParseNuclei("../../testdata/nuclei-sample.jsonl")
+	res, err := ParseNuclei("../../testdata/nuclei-sample.jsonl")
 	if err != nil {
 		t.Fatalf("ParseNuclei: %v", err)
 	}
-	if len(fs) != 3 {
-		t.Fatalf("expected 3 findings, got %d", len(fs))
+	if len(res.Findings) != 3 {
+		t.Fatalf("expected 3 findings, got %d", len(res.Findings))
 	}
 }
 
 func TestParseNucleiCriticalIsFullyMapped(t *testing.T) {
-	fs, _ := ParseNuclei("../../testdata/nuclei-sample.jsonl")
-	f := findByTemplate(fs, "CVE-2021-41773")
+	res, _ := ParseNuclei("../../testdata/nuclei-sample.jsonl")
+	f := findByTemplate(res.Findings, "CVE-2021-41773")
 	if f == nil {
 		t.Fatal("missing CVE-2021-41773 finding")
 	}
@@ -48,8 +48,8 @@ func TestParseNucleiCriticalIsFullyMapped(t *testing.T) {
 }
 
 func TestParseNucleiTagsStringFallback(t *testing.T) {
-	fs, _ := ParseNuclei("../../testdata/nuclei-sample.jsonl")
-	f := findByTemplate(fs, "mysql-native-password")
+	res, _ := ParseNuclei("../../testdata/nuclei-sample.jsonl")
+	f := findByTemplate(res.Findings, "mysql-native-password")
 	if f == nil {
 		t.Fatal("missing mysql finding")
 	}
@@ -59,5 +59,19 @@ func TestParseNucleiTagsStringFallback(t *testing.T) {
 	}
 	if f.Target.Host != "10.10.10.6" || f.Target.Port == nil || *f.Target.Port != 3306 {
 		t.Errorf("expected 10.10.10.6:3306, got %s:%v", f.Target.Host, f.Target.Port)
+	}
+}
+
+func TestParseNucleiEmitsHostAlias(t *testing.T) {
+	res, _ := ParseNuclei("../../testdata/nuclei-sample.jsonl")
+	// The Apache result carries host web.example.com and ip 10.10.10.5.
+	found := false
+	for _, a := range res.HostAliases {
+		if a[0] == "web.example.com" && a[1] == "10.10.10.5" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("expected a web.example.com<->10.10.10.5 alias, got %v", res.HostAliases)
 	}
 }

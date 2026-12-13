@@ -65,31 +65,40 @@ type nmapScript struct {
 // cveRe matches CVE identifiers inside free-text NSE script output.
 var cveRe = regexp.MustCompile(`CVE-\d{4}-\d{4,7}`)
 
-// ParseNmap reads an Nmap XML file and returns one Finding per open port.
-func ParseNmap(path string) ([]model.Finding, error) {
+// ParseNmap reads an Nmap XML file and returns one Finding per open port, plus
+// the hostname<->IP links observed (so the dedupe step can unify hosts).
+func ParseNmap(path string) (ScanResult, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("read nmap file: %w", err)
+		return ScanResult{}, fmt.Errorf("read nmap file: %w", err)
 	}
 	var run nmapRun
 	if err := xml.Unmarshal(data, &run); err != nil {
-		return nil, fmt.Errorf("parse nmap xml: %w", err)
+		return ScanResult{}, fmt.Errorf("parse nmap xml: %w", err)
 	}
 
-	var findings []model.Finding
+	var res ScanResult
 	for _, h := range run.Hosts {
 		host := primaryAddress(h)
 		if host == "" {
 			continue
 		}
+		// Record every address<->hostname pair as a host-identity link.
+		for _, a := range h.Addresses {
+			for _, hn := range h.Hostnames {
+				if a.Addr != "" && hn.Name != "" {
+					res.HostAliases = append(res.HostAliases, [2]string{a.Addr, hn.Name})
+				}
+			}
+		}
 		for _, p := range h.Ports {
 			if p.State.State != "open" {
 				continue // discovery tools report closed/filtered too; we skip them
 			}
-			findings = append(findings, nmapPortFinding(host, p))
+			res.Findings = append(res.Findings, nmapPortFinding(host, p))
 		}
 	}
-	return findings, nil
+	return res, nil
 }
 
 // primaryAddress prefers an IP address, then any address, then a hostname.
@@ -149,7 +158,7 @@ func nmapPortFinding(host string, p nmapPort) model.Finding {
 	port := p.PortID
 	proto := p.Protocol
 	return model.Finding{
-		ID:       makeID("nmap", host, strconv.Itoa(port), svc),
+		ID:       model.MakeID("nmap", host, strconv.Itoa(port), svc),
 		Title:    fmt.Sprintf("Open %s service on %d/%s", svc, port, proto),
 		Severity: severity,
 		Target: model.Target{

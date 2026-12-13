@@ -39,21 +39,26 @@ type nucleiClassification struct {
 	CVSSScore   float64  `json:"cvss-score"`
 }
 
-// ParseNuclei reads a Nuclei output file and returns one Finding per result.
-func ParseNuclei(path string) ([]model.Finding, error) {
+// ParseNuclei reads a Nuclei output file and returns one Finding per result,
+// plus the hostname<->IP links observed (so the dedupe step can unify hosts).
+func ParseNuclei(path string) (ScanResult, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("read nuclei file: %w", err)
+		return ScanResult{}, fmt.Errorf("read nuclei file: %w", err)
 	}
 	results, err := decodeNucleiResults(data)
 	if err != nil {
-		return nil, err
+		return ScanResult{}, err
 	}
-	findings := make([]model.Finding, 0, len(results))
+
+	res := ScanResult{Findings: make([]model.Finding, 0, len(results))}
 	for _, r := range results {
-		findings = append(findings, nucleiFinding(r))
+		res.Findings = append(res.Findings, nucleiFinding(r))
+		if host, _ := hostPortFromURL(r.Host); host != "" && r.IP != "" && host != r.IP {
+			res.HostAliases = append(res.HostAliases, [2]string{host, r.IP})
+		}
 	}
-	return findings, nil
+	return res, nil
 }
 
 // decodeNucleiResults accepts either a JSON array (-json) or line-delimited
@@ -125,7 +130,7 @@ func nucleiFinding(r nucleiResult) model.Finding {
 	}
 
 	return model.Finding{
-		ID:          makeID("nuclei", host, r.TemplateID),
+		ID:          model.MakeID("nuclei", host, r.TemplateID),
 		Title:       title,
 		Severity:    normalizeSeverity(r.Info.Severity),
 		Target:      target,
