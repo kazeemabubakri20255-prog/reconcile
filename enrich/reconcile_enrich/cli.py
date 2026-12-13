@@ -45,5 +45,20 @@ def enrich(
     typer.echo(f"enriched {len(report.findings)} findings -> {out_path}")
 
 
+@app.command()
+def render(
+    in_path: str = typer.Option(..., "--in", help="enriched findings JSON"),
+    out_path: str = typer.Option(..., "--out", "-o", help="output report (.html or .md)"),
+    fmt: str = typer.Option(None, "--format", help="html or md (default: inferred from --out)"),
+) -> None:
+    """Render an enriched report to a polished HTML or Markdown document."""
+    from . import render as renderer
+    from .io import load_report
+
+    report = load_report(in_path)
+    used = renderer.write(report, out_path, fmt)
+    typer.echo(f"rendered {len(report.findings)} findings -> {out_path} ({used})")
+
+
 if __name__ == "__main__":
     app()

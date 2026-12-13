@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Assessment Report — Reconcile</title>
+<style>
+  :root{
+    --crit:#991b1b; --high:#c2410c; --med:#b45309; --low:#1d4ed8; --info:#4b5563;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --panel:#ffffff; --bg:#f3f4f6;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);margin:0;line-height:1.6;}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 64px;}
+  header.report{border-bottom:3px solid #111827;padding-bottom:16px;margin-bottom:8px;}
+  header.report h1{margin:0 0 4px;font-size:26px;letter-spacing:-0.01em;}
+  header.report .meta{color:var(--muted);font-size:13px;}
+  .kpis{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 20px;}
+  .kpi{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .kpi .n{font-size:28px;font-weight:700;line-height:1;}
+  .kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:6px;}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#374151;margin:6px 0 8px;}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+  .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-bottom:8px;}
+  .bar span{display:block;height:100%;}
+  .sev{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-size:11px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+  .sev-critical{background:var(--crit);} .sev-high{background:var(--high);}
+  .sev-medium{background:var(--med);} .sev-low{background:var(--low);} .sev-info{background:var(--info);}
+  h2.section{font-size:18px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+  table.find{width:100%;border-collapse:collapse;margin:10px 0 8px;font-size:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  table.find th,table.find td{text-align:left;padding:9px 12px;border-bottom:1px solid #f0f1f3;vertical-align:top;}
+  table.find th{background:#f9fafb;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);}
+  table.find tr:last-child td{border-bottom:none;}
+  table.find a{color:#1d4ed8;text-decoration:none;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-left-width:5px;border-radius:10px;
+    padding:16px 18px;margin:14px 0;}
+  .card.sev-critical{border-left-color:var(--crit);} .card.sev-high{border-left-color:var(--high);}
+  .card.sev-medium{border-left-color:var(--med);} .card.sev-low{border-left-color:var(--low);}
+  .card.sev-info{border-left-color:var(--info);}
+  .card h3{margin:0 0 4px;font-size:16px;}
+  .card .tgt{color:var(--muted);font-size:13px;margin-bottom:10px;}
+  .kv{margin:9px 0;}
+  .kv .k{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px;}
+  .pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 8px;
+    font-size:12px;margin:2px 5px 2px 0;}
+  .pill.cve{background:#fef2f2;color:#991b1b;} .pill.cwe{background:#f0fdf4;color:#166534;}
+  .pill.att{background:#eef2ff;color:#3730a3;}
+  ul.evid{list-style:none;padding:0;margin:4px 0 0;font-size:13px;}
+  ul.evid li{padding:4px 0;border-top:1px dashed var(--line);}
+  ul.evid li:first-child{border-top:none;}
+  .evid .src{display:inline-block;min-width:54px;font-weight:600;color:#374151;text-transform:uppercase;font-size:11px;}
+  .guid{border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13.5px;background:#f9fafb;}
+  .guid .k{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+  .guid.det{border-left:3px solid #2563eb;} .guid.det .k{color:#1d4ed8;}
+  .guid.rem{border-left:3px solid #16a34a;} .guid.rem .k{color:#15803d;}
+  footer{margin-top:44px;color:#9ca3af;font-size:12px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="report">
+    <h1>Security Assessment Report</h1>
+    <div class="meta">Generated {{ generated_at }} &middot; {{ report.generated_by }} &middot; schema {{ report.schema_version }}</div>
+  </header>
+
+  {% set total = summary.total if summary.total > 0 else 1 %}
+  <div class="kpis">
+    <div class="kpi"><div class="n">{{ summary.total }}</div><div class="l">Findings</div></div>
+    <div class="kpi"><div class="n">{{ summary.hosts }}</div><div class="l">Hosts affected</div></div>
+    <div class="kpi"><div class="n">{{ summary.counts.critical + summary.counts.high }}</div><div class="l">Critical + High</div></div>
+  </div>
+
+  <div class="legend">
+    {% for s in severity_order %}{% if summary.counts[s] > 0 %}<span><i style="background:{{ colors[s] }}"></i>{{ s|capitalize }} ({{ summary.counts[s] }})</span>{% endif %}{% endfor %}
+  </div>
+  <div class="bar">
+    {% for s in severity_order %}{% if summary.counts[s] > 0 %}<span style="width:{{ (summary.counts[s] / total * 100)|round(2) }}%;background:{{ colors[s] }}" title="{{ s|capitalize }}: {{ summary.counts[s] }}"></span>{% endif %}{% endfor %}
+  </div>
+
+  <h2 class="section">Findings overview</h2>
+  <table class="find">
+    <thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>Target</th><th>CVEs</th><th>ATT&amp;CK</th></tr></thead>
+    <tbody>
+    {% for f in findings %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><span class="sev sev-{{ f.severity.value }}">{{ f.severity.value }}</span></td>
+        <td><a href="#f-{{ loop.index }}">{{ f.title }}</a></td>
+        <td class="mono">{{ f.target.host }}{% if f.target.port %}:{{ f.target.port }}{% endif %}</td>
+        <td class="mono">{{ f.cve_ids|join(", ") if f.cve_ids else "—" }}</td>
+        <td class="mono">{{ f.attack_techniques|join(", ") if f.attack_techniques else "—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="section">Details</h2>
+  {% for f in findings %}
+  <div class="card sev-{{ f.severity.value }}" id="f-{{ loop.index }}">
+    <h3>{{ loop.index }}. {{ f.title }} <span class="sev sev-{{ f.severity.value }}">{{ f.severity.value }}</span></h3>
+    <div class="tgt mono">
+      {{ f.target.host }}{% if f.target.port %}:{{ f.target.port }}{% endif %}{% if f.target.service %} &middot; {{ f.target.service }}{% endif %}{% if f.target.url %} &middot; {{ f.target.url }}{% endif %}
+    </div>
+
+    {% if f.description %}<p>{{ f.description }}</p>{% endif %}
+
+    {% if f.cvss_score is not none %}
+    <div class="kv"><div class="k">CVSS</div>{{ f.cvss_score }}{% if f.cvss_vector %} <span class="mono">({{ f.cvss_vector }})</span>{% endif %}</div>
+    {% endif %}
+
+    {% if f.cve_ids or f.cwe_ids or f.attack_techniques %}
+    <div class="kv"><div class="k">Classification</div>
+      {% for c in f.cve_ids %}<span class="pill cve">{{ c }}</span>{% endfor %}
+      {% for c in f.cwe_ids %}<span class="pill cwe">{{ c }}</span>{% endfor %}
+      {% for t in f.attack_techniques %}<span class="pill att">{{ t }}{% if technique_names.get(t) %} · {{ technique_names[t] }}{% endif %}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+      {% for e in f.evidence %}
+        <li><span class="src">{{ e.source_tool.value }}</span> <span class="mono">{{ e.reference }}</span>{% if e.detail %} — {{ e.detail }}{% endif %}</li>
+      {% endfor %}
+      </ul>
+    </div>
+
+    {% if f.detection %}<div class="guid det"><div class="k">Detection</div>{{ f.detection }}</div>{% endif %}
+    {% if f.remediation %}<div class="guid rem"><div class="k">Remediation</div>{{ f.remediation }}</div>{% endif %}
+  </div>
+  {% endfor %}
+
+  <footer>Reconcile — generated from normalized, deduplicated scanner output.</footer>
+</div>
+</body>
+</html>
