@@ -1,8 +1,7 @@
 """Command-line entry point for the Python enrichment layer.
 
-The commands that enrich findings and render the report are added in later
-phases; this phase ships the skeleton and a version command so the package is
-runnable end to end.
+Reads the engine's normalized findings JSON, enriches it, and (in a later phase)
+renders the report.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ app = typer.Typer(
 def main() -> None:
     """Reconcile enrichment layer.
 
-    Subcommands (enrich, render) are added in later phases.
+    The render command is added in a later phase.
     """
 
 
@@ -29,6 +28,21 @@ def main() -> None:
 def version() -> None:
     """Print the enrichment layer version."""
     typer.echo(f"reconcile-enrich {__version__}")
+
+
+@app.command()
+def enrich(
+    in_path: str = typer.Option(..., "--in", help="engine findings JSON (from `reconcile ingest`)"),
+    out_path: str = typer.Option(..., "--out", "-o", help="path to write enriched findings JSON"),
+) -> None:
+    """Attach MITRE ATT&CK techniques and reconcile severity against CVSS."""
+    from .enrich import enrich_report
+    from .io import load_report, save_report
+
+    report = load_report(in_path)
+    report = enrich_report(report)
+    save_report(report, out_path)
+    typer.echo(f"enriched {len(report.findings)} findings -> {out_path}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,50 @@
+{
+  "version": "2026.12",
+  "attack_version": "Enterprise v15",
+  "note": "Curated, conservative mapping from finding attributes to MITRE ATT&CK techniques. Top-level techniques only; a finding is mapped only where the link is well established. Edit this file to extend coverage.",
+  "by_cwe": {
+    "CWE-22": ["T1190"],
+    "CWE-78": ["T1190"],
+    "CWE-89": ["T1190"],
+    "CWE-94": ["T1190"],
+    "CWE-98": ["T1190"],
+    "CWE-502": ["T1190"],
+    "CWE-287": ["T1078"],
+    "CWE-798": ["T1078"],
+    "CWE-319": ["T1040"]
+  },
+  "by_tag": {
+    "rce": ["T1190"],
+    "lfi": ["T1190"],
+    "rfi": ["T1190"],
+    "sqli": ["T1190"],
+    "injection": ["T1190"],
+    "ssrf": ["T1190"],
+    "deserialization": ["T1190"],
+    "fileupload": ["T1190"],
+    "default-login": ["T1078"],
+    "default-credential": ["T1078"],
+    "weak-password": ["T1078"],
+    "creds": ["T1078"]
+  },
+  "by_service": {
+    "ssh": ["T1133"],
+    "telnet": ["T1133"],
+    "rdp": ["T1133"],
+    "vnc": ["T1133"],
+    "ftp": ["T1133"],
+    "smb": ["T1133"],
+    "microsoft-ds": ["T1133"]
+  },
+  "by_title_keyword": {
+    "path traversal": ["T1190"],
+    "remote code execution": ["T1190"],
+    "sql injection": ["T1190"],
+    "command injection": ["T1190"],
+    "deserial": ["T1190"],
+    "default password": ["T1078"],
+    "default credential": ["T1078"],
+    "weak cipher": ["T1040"],
+    "cleartext": ["T1040"]
+  }
+}

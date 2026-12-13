@@ -1,0 +1,7 @@
+{
+  "T1190": "Exploit Public-Facing Application",
+  "T1078": "Valid Accounts",
+  "T1133": "External Remote Services",
+  "T1040": "Network Sniffing",
+  "T1059": "Command and Scripting Interpreter"
+}
