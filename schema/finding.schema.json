@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kazeemabubakri20255-prog/reconcile/schema/finding.schema.json",
+  "title": "Finding",
+  "description": "A single normalized security finding. This is the shared contract between the Go engine (which produces findings) and the Python enrichment layer (which consumes and enriches them). Both implementations MUST stay in sync with this file.",
+  "type": "object",
+  "required": ["id", "title", "severity", "target", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable identifier derived from the finding's signature (host + port + normalized title). Two tools reporting the same issue produce the same id, which is how deduplication works."
+    },
+    "title": {
+      "type": "string",
+      "description": "Short human-readable name of the issue."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low", "info"]
+    },
+    "target": {
+      "type": "object",
+      "required": ["host"],
+      "additionalProperties": false,
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": ["integer", "null"], "minimum": 0, "maximum": 65535 },
+        "protocol": { "type": ["string", "null"] },
+        "service": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"] }
+      }
+    },
+    "description": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "description": "One entry per tool that reported this finding. After dedup, a single finding can carry evidence from several tools.",
+      "items": {
+        "type": "object",
+        "required": ["source_tool", "reference"],
+        "additionalProperties": false,
+        "properties": {
+          "source_tool": { "type": "string", "enum": ["nmap", "nuclei", "burp"] },
+          "reference": {
+            "type": "string",
+            "description": "Tool-specific locator, e.g. a Nuclei template-id or an Nmap script name."
+          },
+          "detail": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "cve_ids": { "type": "array", "items": { "type": "string" } },
+    "cwe_ids": { "type": "array", "items": { "type": "string" } },
+    "attack_techniques": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "MITRE ATT&CK technique IDs, e.g. T1190. Filled by the enrichment layer."
+    },
+    "cvss_score": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+    "cvss_vector": { "type": ["string", "null"] },
+    "remediation": { "type": ["string", "null"] },
+    "detection": {
+      "type": ["string", "null"],
+      "description": "Blue-team detection guidance. Filled by the Python knowledge base, not by the scanners."
+    },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  }
+}

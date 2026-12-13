@@ -1,0 +1,25 @@
+# Go
+/engine/reconcile
+/engine/bin/
+*.exe
+*.test
+*.out
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Reconcile working files
+*.normalized.json
+/reports/
