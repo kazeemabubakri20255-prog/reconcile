@@ -1,7 +1,8 @@
 # Reconcile
 
 **Turn the raw output of your security scanners into one clean, deduplicated,
-enriched report — with a blue-team detection section for every finding.**
+enriched report — with a MITRE ATT&CK mapping and a blue-team detection section
+for every finding.**
 
 Pentesters spend hours after an engagement stitching together Nmap, Nuclei and
 Burp output by hand, chasing down CVE and CVSS details, and writing the same
@@ -16,6 +17,53 @@ automatically:
                       deduplicate
 ```
 
+## What the report looks like
+
+Two raw scan files in, one report out. The sample below is generated from the
+scans in [`samples/scans/`](samples/scans) — the same vulnerability reported by
+both Nmap and Nuclei is merged into a single finding that keeps the highest
+severity and the evidence from both tools.
+
+![Reconcile report preview](docs/report-preview.png)
+
+See the full output: [`samples/report.html`](samples/report.html) ·
+[`samples/report.md`](samples/report.md)
+
+## Quickstart
+
+```bash
+# 1. Build the Go engine and install the Python layer's dependencies
+make build
+pip install -r enrich/requirements.txt   # or: pip install pydantic typer jinja2
+
+# 2. Run the whole pipeline in one command
+./scripts/reconcile-report.sh \
+    --nmap samples/scans/nmap-sample.xml \
+    --nuclei samples/scans/nuclei-sample.jsonl \
+    -o report.html
+```
+
+Or run it on the bundled samples with a single target:
+
+```bash
+make demo        # writes samples/report.html
+```
+
+## How it works, step by step
+
+Each stage can also be run on its own:
+
+```bash
+# Ingest + deduplicate (Go) -> normalized findings JSON
+engine/reconcile ingest --nmap scan.xml --nuclei scan.jsonl -o findings.json
+
+# Enrich with ATT&CK + reconciled severity + blue-team guidance (Python)
+reconcile-enrich enrich --in findings.json -o enriched.json
+
+# Render a polished HTML (or Markdown) report
+reconcile-enrich render --in enriched.json -o report.html
+```
+
 ## Why two languages
 
 Reconcile is split along the line where each language is genuinely the better
@@ -25,27 +73,49 @@ tool for the job:
   benefits from Go's concurrency, and the result compiles to a single static
   binary a tester can drop onto any box with no runtime to install. It is also
   the same language Nuclei itself is written in.
-- **The enrichment layer is Python.** Mapping findings to CVSS, CVE and MITRE
-  ATT&CK, maintaining the curated blue-team knowledge base, and rendering the
-  report all lean on Python's ecosystem and templating.
+- **The enrichment layer is Python.** Mapping findings to MITRE ATT&CK,
+  maintaining the curated blue-team knowledge base, and rendering the report all
+  lean on Python's ecosystem and templating.
 
 The two halves never share memory. They communicate through a single, versioned
 JSON contract — [`schema/finding.schema.json`](schema/finding.schema.json) — so
 each side can be built, tested and reasoned about on its own.
 
-## The normalized Finding
+## What makes a finding
 
 Every scanner describes an issue differently. Reconcile melts them all into one
-shape (see the schema for the full definition):
+shape:
 
 | Field | Meaning |
 | --- | --- |
 | `id` | Stable signature used to merge duplicate findings across tools |
-| `severity` | `critical` / `high` / `medium` / `low` / `info` |
+| `severity` | `critical` / `high` / `medium` / `low` / `info` (reconciled against CVSS) |
 | `target` | host, and optionally port / protocol / service / url |
 | `evidence` | one entry per tool that reported the issue |
-| `cve_ids`, `cwe_ids`, `attack_techniques`, `cvss_score` | enrichment (Python) |
-| `detection` | blue-team guidance: how a SOC catches this (Python) |
+| `cve_ids`, `cwe_ids`, `attack_techniques`, `cvss_score` | enrichment |
+| `detection` | blue-team guidance: how a SOC catches this |
+| `remediation` | how to fix it |
+
+### Design choices worth calling out
+
+- **Dedup is precise, not aggressive.** Findings merge only when they share a
+  host *and* either a CVE or the identical check — so two different issues on the
+  same port are never collapsed into one, which would hide a finding.
+- **Hosts are canonicalized.** A box reported as `web.example.com` by one tool
+  and `10.10.10.5` by another is recognized as the same host (via hostname/IP
+  links captured during the scan) and shown under one name.
+- **Enrichment is deterministic.** ATT&CK mappings and detection guidance come
+  from curated, versioned data files ([`attack_map.json`](enrich/reconcile_enrich/data/attack_map.json),
+  [`knowledge_base.json`](enrich/reconcile_enrich/data/knowledge_base.json)) —
+  not from an LLM guessing CVE numbers at report time.
+- **Untrusted scan text is escaped** in the HTML report, so a crafted hostname
+  or banner can't inject markup.
+
+## Tests
+
+```bash
+make test        # go vet + go test, then pytest
+```
 
 ## Roadmap
 
@@ -54,8 +124,9 @@ shape (see the schema for the full definition):
 - [x] **Phase 3 — Dedupe engine** · merge findings reported by more than one tool
 - [x] **Phase 4 — Enrich** · CVSS, CVE and MITRE ATT&CK mapping
 - [x] **Phase 5 — Blue-team knowledge base** · curated detection + remediation
-- [x] **Phase 6 — Render** · Markdown → polished HTML report (optional PDF)
-- [ ] **Phase 7 — Polish** · architecture diagram, sample report, demo
+- [x] **Phase 6 — Render** · Markdown → polished HTML report
+- [x] **Phase 7 — Polish** · sample report, one-command wrapper, docs
+- [ ] *Next:* Burp Suite XML ingest · live CVSS/EPSS backfill · SARIF export
 
 ## Layout
 
@@ -63,9 +134,11 @@ shape (see the schema for the full definition):
 reconcile/
 ├── schema/          shared JSON contract (source of truth)
 ├── engine/          Go: ingest, normalize, deduplicate
-└── enrich/          Python: enrich, knowledge base, render
+├── enrich/          Python: enrich, knowledge base, render
+├── scripts/         one-command pipeline wrapper
+└── samples/         sample scans + generated report
 ```
 
 ## License
 
-MIT
+[MIT](LICENSE)

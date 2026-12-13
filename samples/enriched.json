@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "reconcile-engine/0.1.0",
+  "findings": [
+    {
+      "id": "2bcf18b9792f",
+      "title": "Apache 2.4.49 Path Traversal / RCE",
+      "severity": "critical",
+      "target": {
+        "host": "web.example.com",
+        "port": 443,
+        "protocol": "tcp",
+        "service": "https",
+        "url": "https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd"
+      },
+      "description": "Apache HTTP Server 2.4.49 is vulnerable to path traversal and remote code execution via a crafted request.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "Apache httpd 2.4.49"
+        },
+        {
+          "source_tool": "nmap",
+          "reference": "script:ssl-enum-ciphers",
+          "detail": "TLSv1.0 supported; weak ciphers present"
+        },
+        {
+          "source_tool": "nmap",
+          "reference": "script:vulners",
+          "detail": "CVE-2021-41773   7.5   https://vulners.com/cve/CVE-2021-41773\n  CVE-2021-42013   7.5"
+        },
+        {
+          "source_tool": "nuclei",
+          "reference": "CVE-2021-41773",
+          "detail": "matched at https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd"
+        }
+      ],
+      "cve_ids": [
+        "CVE-2021-41773",
+        "CVE-2021-42013"
+      ],
+      "cwe_ids": [
+        "CWE-22"
+      ],
+      "attack_techniques": [
+        "T1190"
+      ],
+      "cvss_score": 9.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "remediation": "Patch the affected software to a fixed version and remove or disable the vulnerable component if it isn't needed (for CVE-2021-41773, move off Apache 2.4.49 and disable mod_cgi where unused). Put the service behind a WAF with the matching rule enabled, enforce least privilege on the web server's filesystem access, and re-test to confirm the exploit no longer succeeds.",
+      "detection": "Watch web server and WAF logs for the exploit's signature. For path traversal that means requests carrying ../ or encoded ..%2f and %2e sequences, especially against cgi-bin, admin, or API paths; for injection, unusual payloads in parameters. Alert on bursts of 4xx/5xx from one source and on any 200 response to a request that reaches a file outside the web root. These map to ATT&CK T1190 (Exploit Public-Facing Application).",
+      "tags": [
+        "cve",
+        "cve2021",
+        "apache",
+        "lfi",
+        "rce"
+      ]
+    },
+    {
+      "id": "bbd1c7eeae47",
+      "title": "MySQL Native Password Authentication Exposed",
+      "severity": "low",
+      "target": {
+        "host": "10.10.10.6",
+        "port": 3306,
+        "url": "10.10.10.6:3306"
+      },
+      "description": "The MySQL server exposes native password authentication to the network.",
+      "evidence": [
+        {
+          "source_tool": "nuclei",
+          "reference": "mysql-native-password",
+          "detail": "matched at 10.10.10.6:3306"
+        }
+      ],
+      "cve_ids": [],
+      "cwe_ids": [],
+      "attack_techniques": [],
+      "remediation": "Review the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.",
+      "detection": "Ensure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.",
+      "tags": [
+        "network",
+        "mysql"
+      ]
+    },
+    {
+      "id": "92e57521b5f1",
+      "title": "Open mysql service on 3306/tcp",
+      "severity": "info",
+      "target": {
+        "host": "10.10.10.6",
+        "port": 3306,
+        "protocol": "tcp",
+        "service": "mysql"
+      },
+      "description": "Nmap found an open mysql service on port 3306/tcp of 10.10.10.6.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "MySQL 5.7.33"
+        }
+      ],
+      "cve_ids": [],
+      "cwe_ids": [],
+      "attack_techniques": [],
+      "remediation": "Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.",
+      "detection": "Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible.",
+      "tags": []
+    },
+    {
+      "id": "9c8aa357ee47",
+      "title": "Open http service on 80/tcp",
+      "severity": "info",
+      "target": {
+        "host": "web.example.com",
+        "port": 80,
+        "protocol": "tcp",
+        "service": "http"
+      },
+      "description": "Nmap found an open http service on port 80/tcp of 10.10.10.5.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "Apache httpd 2.4.49"
+        },
+        {
+          "source_tool": "nmap",
+          "reference": "script:http-server-header",
+          "detail": "Apache/2.4.49 (Unix)"
+        }
+      ],
+      "cve_ids": [],
+      "cwe_ids": [],
+      "attack_techniques": [],
+      "remediation": "Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.",
+      "detection": "Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible.",
+      "tags": []
+    },
+    {
+      "id": "9f256785e60a",
+      "title": "Open ssh service on 22/tcp",
+      "severity": "info",
+      "target": {
+        "host": "web.example.com",
+        "port": 22,
+        "protocol": "tcp",
+        "service": "ssh"
+      },
+      "description": "Nmap found an open ssh service on port 22/tcp of 10.10.10.5.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "OpenSSH 8.2p1 Ubuntu protocol 2.0"
+        }
+      ],
+      "cve_ids": [],
+      "cwe_ids": [],
+      "attack_techniques": [
+        "T1133"
+      ],
+      "remediation": "Restrict the service to a VPN or an IP allowlist rather than exposing it to the whole internet. Require key-based or MFA authentication, disable password and root login where possible, and rate-limit or fail2ban repeated attempts.",
+      "detection": "Alert on remote-service logins from new geographies, at odd hours, or following repeated failures (a brute-force pattern). For SSH, monitor auth.log / journald for Accepted and Failed entries; for RDP, Windows Event IDs 4624 and 4625. Flag any successful login that arrives right after a run of failures. Maps to ATT&CK T1133 (External Remote Services).",
+      "tags": []
+    },
+    {
+      "id": "c5034f697b30",
+      "title": "TLS Version Detection",
+      "severity": "info",
+      "target": {
+        "host": "web.example.com",
+        "port": 443,
+        "url": "web.example.com:443"
+      },
+      "description": "Detected the TLS protocol versions supported by the server.",
+      "evidence": [
+        {
+          "source_tool": "nuclei",
+          "reference": "tls-version",
+          "detail": "matched at web.example.com:443"
+        }
+      ],
+      "cve_ids": [],
+      "cwe_ids": [],
+      "attack_techniques": [],
+      "remediation": "Review the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.",
+      "detection": "Ensure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.",
+      "tags": [
+        "ssl",
+        "tls"
+      ]
+    }
+  ]
+}

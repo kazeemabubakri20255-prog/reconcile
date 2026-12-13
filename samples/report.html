@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Assessment Report — Reconcile</title>
+<style>
+  :root{
+    --crit:#991b1b; --high:#c2410c; --med:#b45309; --low:#1d4ed8; --info:#4b5563;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --panel:#ffffff; --bg:#f3f4f6;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);margin:0;line-height:1.6;}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 64px;}
+  header.report{border-bottom:3px solid #111827;padding-bottom:16px;margin-bottom:8px;}
+  header.report h1{margin:0 0 4px;font-size:26px;letter-spacing:-0.01em;}
+  header.report .meta{color:var(--muted);font-size:13px;}
+  .kpis{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 20px;}
+  .kpi{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .kpi .n{font-size:28px;font-weight:700;line-height:1;}
+  .kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:6px;}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#374151;margin:6px 0 8px;}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+  .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-bottom:8px;}
+  .bar span{display:block;height:100%;}
+  .sev{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font-size:11px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+  .sev-critical{background:var(--crit);} .sev-high{background:var(--high);}
+  .sev-medium{background:var(--med);} .sev-low{background:var(--low);} .sev-info{background:var(--info);}
+  h2.section{font-size:18px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);}
+  table.find{width:100%;border-collapse:collapse;margin:10px 0 8px;font-size:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  table.find th,table.find td{text-align:left;padding:9px 12px;border-bottom:1px solid #f0f1f3;vertical-align:top;}
+  table.find th{background:#f9fafb;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);}
+  table.find tr:last-child td{border-bottom:none;}
+  table.find a{color:#1d4ed8;text-decoration:none;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-left-width:5px;border-radius:10px;
+    padding:16px 18px;margin:14px 0;}
+  .card.sev-critical{border-left-color:var(--crit);} .card.sev-high{border-left-color:var(--high);}
+  .card.sev-medium{border-left-color:var(--med);} .card.sev-low{border-left-color:var(--low);}
+  .card.sev-info{border-left-color:var(--info);}
+  .card h3{margin:0 0 4px;font-size:16px;}
+  .card .tgt{color:var(--muted);font-size:13px;margin-bottom:10px;}
+  .kv{margin:9px 0;}
+  .kv .k{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px;}
+  .pill{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 8px;
+    font-size:12px;margin:2px 5px 2px 0;}
+  .pill.cve{background:#fef2f2;color:#991b1b;} .pill.cwe{background:#f0fdf4;color:#166534;}
+  .pill.att{background:#eef2ff;color:#3730a3;}
+  ul.evid{list-style:none;padding:0;margin:4px 0 0;font-size:13px;}
+  ul.evid li{padding:4px 0;border-top:1px dashed var(--line);}
+  ul.evid li:first-child{border-top:none;}
+  .evid .src{display:inline-block;min-width:54px;font-weight:600;color:#374151;text-transform:uppercase;font-size:11px;}
+  .guid{border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13.5px;background:#f9fafb;}
+  .guid .k{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+  .guid.det{border-left:3px solid #2563eb;} .guid.det .k{color:#1d4ed8;}
+  .guid.rem{border-left:3px solid #16a34a;} .guid.rem .k{color:#15803d;}
+  footer{margin-top:44px;color:#9ca3af;font-size:12px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="report">
+    <h1>Security Assessment Report</h1>
+    <div class="meta">Generated 2026-12-13 00:57 UTC &middot; reconcile-engine/0.1.0 &middot; schema 1.0</div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">6</div><div class="l">Findings</div></div>
+    <div class="kpi"><div class="n">2</div><div class="l">Hosts affected</div></div>
+    <div class="kpi"><div class="n">1</div><div class="l">Critical + High</div></div>
+  </div>
+
+  <div class="legend">
+<span><i style="background:#991b1b"></i>Critical (1)</span><span><i style="background:#1d4ed8"></i>Low (1)</span><span><i style="background:#4b5563"></i>Info (4)</span>  </div>
+  <div class="bar">
+<span style="width:16.67%;background:#991b1b" title="Critical: 1"></span><span style="width:16.67%;background:#1d4ed8" title="Low: 1"></span><span style="width:66.67%;background:#4b5563" title="Info: 4"></span>  </div>
+
+  <h2 class="section">Findings overview</h2>
+  <table class="find">
+    <thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>Target</th><th>CVEs</th><th>ATT&amp;CK</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><span class="sev sev-critical">critical</span></td>
+        <td><a href="#f-1">Apache 2.4.49 Path Traversal / RCE</a></td>
+        <td class="mono">web.example.com:443</td>
+        <td class="mono">CVE-2021-41773, CVE-2021-42013</td>
+        <td class="mono">T1190</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><span class="sev sev-low">low</span></td>
+        <td><a href="#f-2">MySQL Native Password Authentication Exposed</a></td>
+        <td class="mono">10.10.10.6:3306</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-3">Open mysql service on 3306/tcp</a></td>
+        <td class="mono">10.10.10.6:3306</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-4">Open http service on 80/tcp</a></td>
+        <td class="mono">web.example.com:80</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-5">Open ssh service on 22/tcp</a></td>
+        <td class="mono">web.example.com:22</td>
+        <td class="mono">—</td>
+        <td class="mono">T1133</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-6">TLS Version Detection</a></td>
+        <td class="mono">web.example.com:443</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section">Details</h2>
+  <div class="card sev-critical" id="f-1">
+    <h3>1. Apache 2.4.49 Path Traversal / RCE <span class="sev sev-critical">critical</span></h3>
+    <div class="tgt mono">
+      web.example.com:443 &middot; https &middot; https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd    </div>
+
+<p>Apache HTTP Server 2.4.49 is vulnerable to path traversal and remote code execution via a crafted request.</p>
+    <div class="kv"><div class="k">CVSS</div>9.8 <span class="mono">(CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)</span></div>
+
+    <div class="kv"><div class="k">Classification</div>
+<span class="pill cve">CVE-2021-41773</span><span class="pill cve">CVE-2021-42013</span><span class="pill cwe">CWE-22</span><span class="pill att">T1190 · Exploit Public-Facing Application</span>    </div>
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">nmap</span> <span class="mono">port-scan</span> — Apache httpd 2.4.49</li>
+        <li><span class="src">nmap</span> <span class="mono">script:ssl-enum-ciphers</span> — TLSv1.0 supported; weak ciphers present</li>
+        <li><span class="src">nmap</span> <span class="mono">script:vulners</span> — CVE-2021-41773   7.5   https://vulners.com/cve/CVE-2021-41773
+  CVE-2021-42013   7.5</li>
+        <li><span class="src">nuclei</span> <span class="mono">CVE-2021-41773</span> — matched at https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Watch web server and WAF logs for the exploit&#39;s signature. For path traversal that means requests carrying ../ or encoded ..%2f and %2e sequences, especially against cgi-bin, admin, or API paths; for injection, unusual payloads in parameters. Alert on bursts of 4xx/5xx from one source and on any 200 response to a request that reaches a file outside the web root. These map to ATT&amp;CK T1190 (Exploit Public-Facing Application).</div><div class="guid rem"><div class="k">Remediation</div>Patch the affected software to a fixed version and remove or disable the vulnerable component if it isn&#39;t needed (for CVE-2021-41773, move off Apache 2.4.49 and disable mod_cgi where unused). Put the service behind a WAF with the matching rule enabled, enforce least privilege on the web server&#39;s filesystem access, and re-test to confirm the exploit no longer succeeds.</div>  </div>
+  <div class="card sev-low" id="f-2">
+    <h3>2. MySQL Native Password Authentication Exposed <span class="sev sev-low">low</span></h3>
+    <div class="tgt mono">
+      10.10.10.6:3306 &middot; 10.10.10.6:3306    </div>
+
+<p>The MySQL server exposes native password authentication to the network.</p>
+
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">nuclei</span> <span class="mono">mysql-native-password</span> — matched at 10.10.10.6:3306</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Ensure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.</div><div class="guid rem"><div class="k">Remediation</div>Review the affected component against the vendor&#39;s hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.</div>  </div>
+  <div class="card sev-info" id="f-3">
+    <h3>3. Open mysql service on 3306/tcp <span class="sev sev-info">info</span></h3>
+    <div class="tgt mono">
+      10.10.10.6:3306 &middot; mysql    </div>
+
+<p>Nmap found an open mysql service on port 3306/tcp of 10.10.10.6.</p>
+
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">nmap</span> <span class="mono">port-scan</span> — MySQL 5.7.33</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service&#39;s own logs are shipped to your SIEM so authentication and errors are visible.</div><div class="guid rem"><div class="k">Remediation</div>Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.</div>  </div>
+  <div class="card sev-info" id="f-4">
+    <h3>4. Open http service on 80/tcp <span class="sev sev-info">info</span></h3>
+    <div class="tgt mono">
+      web.example.com:80 &middot; http    </div>
+
+<p>Nmap found an open http service on port 80/tcp of 10.10.10.5.</p>
+
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">nmap</span> <span class="mono">port-scan</span> — Apache httpd 2.4.49</li>
+        <li><span class="src">nmap</span> <span class="mono">script:http-server-header</span> — Apache/2.4.49 (Unix)</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service&#39;s own logs are shipped to your SIEM so authentication and errors are visible.</div><div class="guid rem"><div class="k">Remediation</div>Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.</div>  </div>
+  <div class="card sev-info" id="f-5">
+    <h3>5. Open ssh service on 22/tcp <span class="sev sev-info">info</span></h3>
+    <div class="tgt mono">
+      web.example.com:22 &middot; ssh    </div>
+
+<p>Nmap found an open ssh service on port 22/tcp of 10.10.10.5.</p>
+
+    <div class="kv"><div class="k">Classification</div>
+<span class="pill att">T1133 · External Remote Services</span>    </div>
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">nmap</span> <span class="mono">port-scan</span> — OpenSSH 8.2p1 Ubuntu protocol 2.0</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Alert on remote-service logins from new geographies, at odd hours, or following repeated failures (a brute-force pattern). For SSH, monitor auth.log / journald for Accepted and Failed entries; for RDP, Windows Event IDs 4624 and 4625. Flag any successful login that arrives right after a run of failures. Maps to ATT&amp;CK T1133 (External Remote Services).</div><div class="guid rem"><div class="k">Remediation</div>Restrict the service to a VPN or an IP allowlist rather than exposing it to the whole internet. Require key-based or MFA authentication, disable password and root login where possible, and rate-limit or fail2ban repeated attempts.</div>  </div>
+  <div class="card sev-info" id="f-6">
+    <h3>6. TLS Version Detection <span class="sev sev-info">info</span></h3>
+    <div class="tgt mono">
+      web.example.com:443 &middot; web.example.com:443    </div>
+
+<p>Detected the TLS protocol versions supported by the server.</p>
+
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">nuclei</span> <span class="mono">tls-version</span> — matched at web.example.com:443</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Ensure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.</div><div class="guid rem"><div class="k">Remediation</div>Review the affected component against the vendor&#39;s hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.</div>  </div>
+
+  <footer>Reconcile — generated from normalized, deduplicated scanner output.</footer>
+</div>
+</body>
+</html>

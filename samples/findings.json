@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "reconcile-engine/0.1.0",
+  "findings": [
+    {
+      "id": "2bcf18b9792f",
+      "title": "Apache 2.4.49 Path Traversal / RCE",
+      "severity": "critical",
+      "target": {
+        "host": "web.example.com",
+        "port": 443,
+        "protocol": "tcp",
+        "service": "https",
+        "url": "https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd"
+      },
+      "description": "Apache HTTP Server 2.4.49 is vulnerable to path traversal and remote code execution via a crafted request.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "Apache httpd 2.4.49"
+        },
+        {
+          "source_tool": "nmap",
+          "reference": "script:ssl-enum-ciphers",
+          "detail": "TLSv1.0 supported; weak ciphers present"
+        },
+        {
+          "source_tool": "nmap",
+          "reference": "script:vulners",
+          "detail": "CVE-2021-41773   7.5   https://vulners.com/cve/CVE-2021-41773\n  CVE-2021-42013   7.5"
+        },
+        {
+          "source_tool": "nuclei",
+          "reference": "CVE-2021-41773",
+          "detail": "matched at https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd"
+        }
+      ],
+      "cve_ids": [
+        "CVE-2021-41773",
+        "CVE-2021-42013"
+      ],
+      "cwe_ids": [
+        "CWE-22"
+      ],
+      "cvss_score": 9.8,
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "tags": [
+        "cve",
+        "cve2021",
+        "apache",
+        "lfi",
+        "rce"
+      ]
+    },
+    {
+      "id": "bbd1c7eeae47",
+      "title": "MySQL Native Password Authentication Exposed",
+      "severity": "low",
+      "target": {
+        "host": "10.10.10.6",
+        "port": 3306,
+        "url": "10.10.10.6:3306"
+      },
+      "description": "The MySQL server exposes native password authentication to the network.",
+      "evidence": [
+        {
+          "source_tool": "nuclei",
+          "reference": "mysql-native-password",
+          "detail": "matched at 10.10.10.6:3306"
+        }
+      ],
+      "tags": [
+        "network",
+        "mysql"
+      ]
+    },
+    {
+      "id": "92e57521b5f1",
+      "title": "Open mysql service on 3306/tcp",
+      "severity": "info",
+      "target": {
+        "host": "10.10.10.6",
+        "port": 3306,
+        "protocol": "tcp",
+        "service": "mysql"
+      },
+      "description": "Nmap found an open mysql service on port 3306/tcp of 10.10.10.6.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "MySQL 5.7.33"
+        }
+      ]
+    },
+    {
+      "id": "9c8aa357ee47",
+      "title": "Open http service on 80/tcp",
+      "severity": "info",
+      "target": {
+        "host": "web.example.com",
+        "port": 80,
+        "protocol": "tcp",
+        "service": "http"
+      },
+      "description": "Nmap found an open http service on port 80/tcp of 10.10.10.5.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "Apache httpd 2.4.49"
+        },
+        {
+          "source_tool": "nmap",
+          "reference": "script:http-server-header",
+          "detail": "Apache/2.4.49 (Unix)"
+        }
+      ]
+    },
+    {
+      "id": "9f256785e60a",
+      "title": "Open ssh service on 22/tcp",
+      "severity": "info",
+      "target": {
+        "host": "web.example.com",
+        "port": 22,
+        "protocol": "tcp",
+        "service": "ssh"
+      },
+      "description": "Nmap found an open ssh service on port 22/tcp of 10.10.10.5.",
+      "evidence": [
+        {
+          "source_tool": "nmap",
+          "reference": "port-scan",
+          "detail": "OpenSSH 8.2p1 Ubuntu protocol 2.0"
+        }
+      ]
+    },
+    {
+      "id": "c5034f697b30",
+      "title": "TLS Version Detection",
+      "severity": "info",
+      "target": {
+        "host": "web.example.com",
+        "port": 443,
+        "url": "web.example.com:443"
+      },
+      "description": "Detected the TLS protocol versions supported by the server.",
+      "evidence": [
+        {
+          "source_tool": "nuclei",
+          "reference": "tls-version",
+          "detail": "matched at web.example.com:443"
+        }
+      ],
+      "tags": [
+        "ssl",
+        "tls"
+      ]
+    }
+  ]
+}
