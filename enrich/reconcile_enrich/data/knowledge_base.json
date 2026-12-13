@@ -1,0 +1,42 @@
+{
+  "version": "2026.12",
+  "note": "Curated blue-team guidance keyed to finding type. Each entry gives how a SOC detects the issue and how to remediate it. Matched most-specific first: ATT&CK technique, then CWE, tag, service, any open service, then a safe default. Extend by adding entries.",
+  "entries": [
+    {
+      "id": "t1190-exploit-public-facing",
+      "technique": "T1190",
+      "detection": "Watch web server and WAF logs for the exploit's signature. For path traversal that means requests carrying ../ or encoded ..%2f and %2e sequences, especially against cgi-bin, admin, or API paths; for injection, unusual payloads in parameters. Alert on bursts of 4xx/5xx from one source and on any 200 response to a request that reaches a file outside the web root. These map to ATT&CK T1190 (Exploit Public-Facing Application).",
+      "remediation": "Patch the affected software to a fixed version and remove or disable the vulnerable component if it isn't needed (for CVE-2021-41773, move off Apache 2.4.49 and disable mod_cgi where unused). Put the service behind a WAF with the matching rule enabled, enforce least privilege on the web server's filesystem access, and re-test to confirm the exploit no longer succeeds."
+    },
+    {
+      "id": "t1133-external-remote-services",
+      "technique": "T1133",
+      "detection": "Alert on remote-service logins from new geographies, at odd hours, or following repeated failures (a brute-force pattern). For SSH, monitor auth.log / journald for Accepted and Failed entries; for RDP, Windows Event IDs 4624 and 4625. Flag any successful login that arrives right after a run of failures. Maps to ATT&CK T1133 (External Remote Services).",
+      "remediation": "Restrict the service to a VPN or an IP allowlist rather than exposing it to the whole internet. Require key-based or MFA authentication, disable password and root login where possible, and rate-limit or fail2ban repeated attempts."
+    },
+    {
+      "id": "t1078-valid-accounts",
+      "technique": "T1078",
+      "detection": "Baseline normal login behaviour and alert on deviations: logins from new devices or locations, impossible-travel, interactive use of default or service accounts, and a single account authenticating to many hosts in a short window. Maps to ATT&CK T1078 (Valid Accounts).",
+      "remediation": "Change all default and weak credentials immediately, enforce a strong password policy with MFA, rotate any credentials that may have been exposed, and remove or disable unused accounts."
+    },
+    {
+      "id": "t1040-network-sniffing",
+      "technique": "T1040",
+      "detection": "On-path interception is hard to see on the wire, so watch configuration and exposure instead: alert when a service negotiates a deprecated protocol (TLS 1.0/1.1, SSLv3) or a weak cipher, and watch for unexpected ARP changes or promiscuous-mode interfaces that can signal an attacker on the segment. Maps to ATT&CK T1040 (Network Sniffing).",
+      "remediation": "Disable deprecated protocols and weak ciphers, enforce TLS 1.2+ with modern cipher suites, enable HSTS for web services, and ensure sensitive data is never transmitted in cleartext."
+    },
+    {
+      "id": "any-open-service",
+      "any_service": true,
+      "detection": "Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible.",
+      "remediation": "Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN."
+    },
+    {
+      "id": "default",
+      "default": true,
+      "detection": "Ensure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.",
+      "remediation": "Review the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved."
+    }
+  ]
+}

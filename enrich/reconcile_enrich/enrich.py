@@ -1,14 +1,19 @@
-"""Enrich normalized findings: attach ATT&CK techniques, reconcile severity."""
+"""Enrich normalized findings: ATT&CK techniques, severity, blue-team guidance."""
 
 from __future__ import annotations
 
 from .attack import map_techniques
+from .kb import guidance
 from .models import Finding, Report
 from .severity import reconcile
 
 
 def enrich_finding(finding: Finding) -> Finding:
-    """Enrich a single finding in place and return it."""
+    """Enrich a single finding in place and return it.
+
+    Order matters: ATT&CK techniques are assigned first, because the knowledge
+    base keys its detection/remediation guidance on them.
+    """
     techniques = list(finding.attack_techniques)
     for t in map_techniques(finding):
         if t not in techniques:
@@ -16,6 +21,13 @@ def enrich_finding(finding: Finding) -> Finding:
     finding.attack_techniques = techniques
 
     finding.severity = reconcile(finding.severity, finding.cvss_score)
+
+    detection, remediation = guidance(finding)
+    if finding.detection is None:
+        finding.detection = detection
+    if finding.remediation is None:
+        finding.remediation = remediation
+
     return finding
 
 
