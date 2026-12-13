@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Go engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+          cache-dependency-path: engine/go.sum
+      - run: make test-go
+      - run: make build
+
+  enrich:
+    name: Python enrichment (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e "enrich[dev]"
+      - run: make test-py
+
+  pipeline:
+    name: End-to-end report
+    # Runs the whole pipeline on the bundled sample scans, as a user would.
+    needs: [engine, enrich]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+          cache-dependency-path: engine/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e enrich
+      - run: make demo 2>&1 | tee demo.log
+      - name: The sample report has every finding and its blue-team section
+        run: |
+          grep -q "rendered 6 findings" demo.log
+          grep -qi "detection" samples/report.html
+          grep -q "T1" samples/report.html   # an ATT&CK technique ID
