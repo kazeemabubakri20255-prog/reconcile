@@ -1,5 +1,7 @@
 # Reconcile
 
+[![CI](https://github.com/kazeemabubakri20255-prog/reconcile/actions/workflows/ci.yml/badge.svg)](https://github.com/kazeemabubakri20255-prog/reconcile/actions/workflows/ci.yml)
+
 **Turn the raw output of your security scanners into one clean, deduplicated,
 enriched report — with a MITRE ATT&CK mapping and a blue-team detection section
 for every finding.**
@@ -12,10 +14,13 @@ automatically:
 ```
   nmap.xml  ─┐
   nuclei.json ┼──▶  [ Go engine ]  ──▶  findings.json  ──▶  [ Python layer ]  ──▶  report.html
-  burp.xml  ─┘        ingest           (shared contract)      enrich + render
+ (burp.xml) ─┘        ingest           (shared contract)      enrich + render
                       normalize
                       deduplicate
 ```
+
+Today the engine reads **Nmap XML** and **Nuclei JSON**. Burp Suite XML is next on the
+[roadmap](#roadmap).
 
 ## What the report looks like
 
@@ -116,6 +121,8 @@ shape:
 ```bash
 make test        # go vet + go test, then pytest
 ```
+
+CI runs the Go tests, the Python tests on 3.11 to 3.13, and the whole pipeline on the sample scans.
 
 ## Roadmap
 
