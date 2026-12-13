@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="nmap -sV -sC -oX nmap-sample.xml web.example.com" start="1700000000" version="7.94">
+  <host starttime="1700000001" endtime="1700000050">
+    <status state="up" reason="echo-reply"/>
+    <address addr="10.10.10.5" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="web.example.com" type="user"/>
+    </hostnames>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open" reason="syn-ack"/>
+        <service name="ssh" product="OpenSSH" version="8.2p1 Ubuntu" extrainfo="protocol 2.0"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack"/>
+        <service name="http" product="Apache httpd" version="2.4.49"/>
+        <script id="http-server-header" output="Apache/2.4.49 (Unix)"/>
+      </port>
+      <port protocol="tcp" portid="443">
+        <state state="open" reason="syn-ack"/>
+        <service name="https" product="Apache httpd" version="2.4.49"/>
+        <script id="ssl-enum-ciphers" output="TLSv1.0 supported; weak ciphers present"/>
+        <script id="vulners" output="  CVE-2021-41773   7.5   https://vulners.com/cve/CVE-2021-41773&#10;  CVE-2021-42013   7.5"/>
+      </port>
+    </ports>
+  </host>
+  <host starttime="1700000051" endtime="1700000090">
+    <status state="up" reason="echo-reply"/>
+    <address addr="10.10.10.6" addrtype="ipv4"/>
+    <ports>
+      <port protocol="tcp" portid="3306">
+        <state state="open" reason="syn-ack"/>
+        <service name="mysql" product="MySQL" version="5.7.33"/>
+      </port>
+      <port protocol="tcp" portid="21">
+        <state state="closed" reason="reset"/>
+        <service name="ftp"/>
+      </port>
+    </ports>
+  </host>
+</nmaprun>
