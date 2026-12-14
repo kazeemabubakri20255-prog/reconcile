@@ -64,19 +64,19 @@
 <div class="wrap">
   <header class="report">
     <h1>Security Assessment Report</h1>
-    <div class="meta">Generated 2026-12-13 00:57 UTC &middot; reconcile-engine/0.1.0 &middot; schema 1.0</div>
+    <div class="meta">Generated 2026-12-14 00:32 UTC &middot; reconcile-engine/0.1.0 &middot; schema 1.0</div>
   </header>
 
   <div class="kpis">
-    <div class="kpi"><div class="n">6</div><div class="l">Findings</div></div>
+    <div class="kpi"><div class="n">10</div><div class="l">Findings</div></div>
     <div class="kpi"><div class="n">2</div><div class="l">Hosts affected</div></div>
-    <div class="kpi"><div class="n">1</div><div class="l">Critical + High</div></div>
+    <div class="kpi"><div class="n">2</div><div class="l">Critical + High</div></div>
   </div>
 
   <div class="legend">
-<span><i style="background:#991b1b"></i>Critical (1)</span><span><i style="background:#1d4ed8"></i>Low (1)</span><span><i style="background:#4b5563"></i>Info (4)</span>  </div>
+<span><i style="background:#991b1b"></i>Critical (1)</span><span><i style="background:#c2410c"></i>High (1)</span><span><i style="background:#1d4ed8"></i>Low (3)</span><span><i style="background:#4b5563"></i>Info (5)</span>  </div>
   <div class="bar">
-<span style="width:16.67%;background:#991b1b" title="Critical: 1"></span><span style="width:16.67%;background:#1d4ed8" title="Low: 1"></span><span style="width:66.67%;background:#4b5563" title="Info: 4"></span>  </div>
+<span style="width:10.0%;background:#991b1b" title="Critical: 1"></span><span style="width:10.0%;background:#c2410c" title="High: 1"></span><span style="width:30.0%;background:#1d4ed8" title="Low: 3"></span><span style="width:50.0%;background:#4b5563" title="Info: 5"></span>  </div>
 
   <h2 class="section">Findings overview</h2>
   <table class="find">
@@ -92,40 +92,72 @@
       </tr>
       <tr>
         <td>2</td>
-        <td><span class="sev sev-low">low</span></td>
-        <td><a href="#f-2">MySQL Native Password Authentication Exposed</a></td>
-        <td class="mono">10.10.10.6:3306</td>
+        <td><span class="sev sev-high">high</span></td>
+        <td><a href="#f-2">Cross-site scripting (reflected)</a></td>
+        <td class="mono">web.example.com:443</td>
         <td class="mono">—</td>
         <td class="mono">—</td>
       </tr>
       <tr>
         <td>3</td>
-        <td><span class="sev sev-info">info</span></td>
-        <td><a href="#f-3">Open mysql service on 3306/tcp</a></td>
+        <td><span class="sev sev-low">low</span></td>
+        <td><a href="#f-3">MySQL Native Password Authentication Exposed</a></td>
         <td class="mono">10.10.10.6:3306</td>
         <td class="mono">—</td>
         <td class="mono">—</td>
       </tr>
       <tr>
         <td>4</td>
-        <td><span class="sev sev-info">info</span></td>
-        <td><a href="#f-4">Open http service on 80/tcp</a></td>
-        <td class="mono">web.example.com:80</td>
+        <td><span class="sev sev-low">low</span></td>
+        <td><a href="#f-4">Cookie without HttpOnly flag set</a></td>
+        <td class="mono">web.example.com:443</td>
         <td class="mono">—</td>
         <td class="mono">—</td>
       </tr>
       <tr>
         <td>5</td>
+        <td><span class="sev sev-low">low</span></td>
+        <td><a href="#f-5">Vulnerable JavaScript dependency</a></td>
+        <td class="mono">web.example.com:443</td>
+        <td class="mono">CVE-2020-11022, CVE-2020-11023</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>6</td>
         <td><span class="sev sev-info">info</span></td>
-        <td><a href="#f-5">Open ssh service on 22/tcp</a></td>
+        <td><a href="#f-6">Open mysql service on 3306/tcp</a></td>
+        <td class="mono">10.10.10.6:3306</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-7">Open http service on 80/tcp</a></td>
+        <td class="mono">web.example.com:80</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-8">Open ssh service on 22/tcp</a></td>
         <td class="mono">web.example.com:22</td>
         <td class="mono">—</td>
         <td class="mono">T1133</td>
       </tr>
       <tr>
-        <td>6</td>
+        <td>9</td>
         <td><span class="sev sev-info">info</span></td>
-        <td><a href="#f-6">TLS Version Detection</a></td>
+        <td><a href="#f-9">Strict transport security not enforced</a></td>
+        <td class="mono">web.example.com:443</td>
+        <td class="mono">—</td>
+        <td class="mono">—</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td><span class="sev sev-info">info</span></td>
+        <td><a href="#f-10">TLS Version Detection</a></td>
         <td class="mono">web.example.com:443</td>
         <td class="mono">—</td>
         <td class="mono">—</td>
@@ -156,8 +188,27 @@
     </div>
 
 <div class="guid det"><div class="k">Detection</div>Watch web server and WAF logs for the exploit&#39;s signature. For path traversal that means requests carrying ../ or encoded ..%2f and %2e sequences, especially against cgi-bin, admin, or API paths; for injection, unusual payloads in parameters. Alert on bursts of 4xx/5xx from one source and on any 200 response to a request that reaches a file outside the web root. These map to ATT&amp;CK T1190 (Exploit Public-Facing Application).</div><div class="guid rem"><div class="k">Remediation</div>Patch the affected software to a fixed version and remove or disable the vulnerable component if it isn&#39;t needed (for CVE-2021-41773, move off Apache 2.4.49 and disable mod_cgi where unused). Put the service behind a WAF with the matching rule enabled, enforce least privilege on the web server&#39;s filesystem access, and re-test to confirm the exploit no longer succeeds.</div>  </div>
-  <div class="card sev-low" id="f-2">
-    <h3>2. MySQL Native Password Authentication Exposed <span class="sev sev-low">low</span></h3>
+  <div class="card sev-high" id="f-2">
+    <h3>2. Cross-site scripting (reflected) <span class="sev sev-high">high</span></h3>
+    <div class="tgt mono">
+      web.example.com:443 &middot; https://web.example.com/search    </div>
+
+<p>The value of the q request parameter is copied into the HTML document as plain text between tags. The payload &lt;script&gt;alert(1)&lt;/script&gt; was submitted and returned unmodified.
+
+Reflected cross-site scripting vulnerabilities arise when data is copied from a request and echoed into the application&#39;s immediate response in an unsafe way.</p>
+
+    <div class="kv"><div class="k">Classification</div>
+<span class="pill cwe">CWE-79</span><span class="pill cwe">CWE-116</span>    </div>
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">burp</span> <span class="mono">Cross-site scripting (reflected)</span> — /search [q URL parameter] (confidence: certain)</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Search web server and WAF logs for script in parameters, raw or encoded: &lt;script, %3Cscript, javascript: URLs and event handlers such as onerror= or onload=. If the site sends a Content-Security-Policy with a report-to or report-uri endpoint, collect those reports: a spike of blocked inline scripts on one page usually means someone is probing it. Alert when the same source tries many payload variants against one parameter.</div><div class="guid rem"><div class="k">Remediation</div>Validate input on arrival and HTML-encode user-controllable data when it is copied into responses.</div>  </div>
+  <div class="card sev-low" id="f-3">
+    <h3>3. MySQL Native Password Authentication Exposed <span class="sev sev-low">low</span></h3>
     <div class="tgt mono">
       10.10.10.6:3306 &middot; 10.10.10.6:3306    </div>
 
@@ -171,8 +222,48 @@
     </div>
 
 <div class="guid det"><div class="k">Detection</div>Ensure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.</div><div class="guid rem"><div class="k">Remediation</div>Review the affected component against the vendor&#39;s hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.</div>  </div>
-  <div class="card sev-info" id="f-3">
-    <h3>3. Open mysql service on 3306/tcp <span class="sev sev-info">info</span></h3>
+  <div class="card sev-low" id="f-4">
+    <h3>4. Cookie without HttpOnly flag set <span class="sev sev-low">low</span></h3>
+    <div class="tgt mono">
+      web.example.com:443 &middot; https://web.example.com/login    </div>
+
+<p>The following cookie was issued by the application and does not have the HttpOnly flag set:- session
+
+If the HttpOnly attribute is set on a cookie, client-side JavaScript cannot read or modify it.</p>
+
+    <div class="kv"><div class="k">Classification</div>
+<span class="pill cwe">CWE-16</span><span class="pill cwe">CWE-1004</span>    </div>
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">burp</span> <span class="mono">Cookie without HttpOnly flag set</span> — /login (confidence: firm)</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Check Set-Cookie headers in proxy or load-balancer logs, or with a header scanner in CI, and alert when a session or authentication cookie is issued without HttpOnly. Treat a new cookie name appearing on login or session endpoints as a change to review.</div><div class="guid rem"><div class="k">Remediation</div>Set the HttpOnly flag on every cookie that scripts don&#39;t need.</div>  </div>
+  <div class="card sev-low" id="f-5">
+    <h3>5. Vulnerable JavaScript dependency <span class="sev sev-low">low</span></h3>
+    <div class="tgt mono">
+      web.example.com:443 &middot; https://web.example.com/static/js/jquery-3.4.1.min.js    </div>
+
+<p>We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.
+
+The use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities.</p>
+
+    <div class="kv"><div class="k">Classification</div>
+<span class="pill cve">CVE-2020-11022</span><span class="pill cve">CVE-2020-11023</span><span class="pill cwe">CWE-1104</span>    </div>
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">burp</span> <span class="mono">Vulnerable JavaScript dependency</span> — /static/js/jquery-3.4.1.min.js (confidence: tentative)</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Run software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version.</div><div class="guid rem"><div class="k">Remediation</div>Upgrade jQuery to 3.5.0 or later.
+
+Develop a patch-management strategy for third-party components.</div>  </div>
+  <div class="card sev-info" id="f-6">
+    <h3>6. Open mysql service on 3306/tcp <span class="sev sev-info">info</span></h3>
     <div class="tgt mono">
       10.10.10.6:3306 &middot; mysql    </div>
 
@@ -186,8 +277,8 @@
     </div>
 
 <div class="guid det"><div class="k">Detection</div>Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service&#39;s own logs are shipped to your SIEM so authentication and errors are visible.</div><div class="guid rem"><div class="k">Remediation</div>Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.</div>  </div>
-  <div class="card sev-info" id="f-4">
-    <h3>4. Open http service on 80/tcp <span class="sev sev-info">info</span></h3>
+  <div class="card sev-info" id="f-7">
+    <h3>7. Open http service on 80/tcp <span class="sev sev-info">info</span></h3>
     <div class="tgt mono">
       web.example.com:80 &middot; http    </div>
 
@@ -202,8 +293,8 @@
     </div>
 
 <div class="guid det"><div class="k">Detection</div>Treat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service&#39;s own logs are shipped to your SIEM so authentication and errors are visible.</div><div class="guid rem"><div class="k">Remediation</div>Confirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.</div>  </div>
-  <div class="card sev-info" id="f-5">
-    <h3>5. Open ssh service on 22/tcp <span class="sev sev-info">info</span></h3>
+  <div class="card sev-info" id="f-8">
+    <h3>8. Open ssh service on 22/tcp <span class="sev sev-info">info</span></h3>
     <div class="tgt mono">
       web.example.com:22 &middot; ssh    </div>
 
@@ -219,8 +310,25 @@
     </div>
 
 <div class="guid det"><div class="k">Detection</div>Alert on remote-service logins from new geographies, at odd hours, or following repeated failures (a brute-force pattern). For SSH, monitor auth.log / journald for Accepted and Failed entries; for RDP, Windows Event IDs 4624 and 4625. Flag any successful login that arrives right after a run of failures. Maps to ATT&amp;CK T1133 (External Remote Services).</div><div class="guid rem"><div class="k">Remediation</div>Restrict the service to a VPN or an IP allowlist rather than exposing it to the whole internet. Require key-based or MFA authentication, disable password and root login where possible, and rate-limit or fail2ban repeated attempts.</div>  </div>
-  <div class="card sev-info" id="f-6">
-    <h3>6. TLS Version Detection <span class="sev sev-info">info</span></h3>
+  <div class="card sev-info" id="f-9">
+    <h3>9. Strict transport security not enforced <span class="sev sev-info">info</span></h3>
+    <div class="tgt mono">
+      web.example.com:443 &middot; https://web.example.com/    </div>
+
+<p>The application fails to prevent users from connecting to it over unencrypted connections.</p>
+
+    <div class="kv"><div class="k">Classification</div>
+<span class="pill cwe">CWE-523</span>    </div>
+
+    <div class="kv"><div class="k">Evidence</div>
+      <ul class="evid">
+        <li><span class="src">burp</span> <span class="mono">Strict transport security not enforced</span> — / (confidence: certain)</li>
+      </ul>
+    </div>
+
+<div class="guid det"><div class="k">Detection</div>Watch for plain-HTTP requests that reach login or account pages instead of being redirected, in access logs for port 80. Monitor the site&#39;s response headers from outside, for example with a scheduled header scan, and alert if Strict-Transport-Security disappears or its max-age drops.</div><div class="guid rem"><div class="k">Remediation</div>Send the Strict-Transport-Security header on every HTTPS response.</div>  </div>
+  <div class="card sev-info" id="f-10">
+    <h3>10. TLS Version Detection <span class="sev sev-info">info</span></h3>
     <div class="tgt mono">
       web.example.com:443 &middot; web.example.com:443    </div>
 

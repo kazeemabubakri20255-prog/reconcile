@@ -14,20 +14,20 @@ automatically:
 ```
   nmap.xml  ─┐
   nuclei.json ┼──▶  [ Go engine ]  ──▶  findings.json  ──▶  [ Python layer ]  ──▶  report.html
- (burp.xml) ─┘        ingest           (shared contract)      enrich + render
+  burp.xml  ─┘        ingest           (shared contract)      enrich + render
                       normalize
                       deduplicate
 ```
 
-Today the engine reads **Nmap XML** and **Nuclei JSON**. Burp Suite XML is next on the
-[roadmap](#roadmap).
+The engine reads **Nmap XML**, **Nuclei JSON** and **Burp Suite issue XML**.
 
 ## What the report looks like
 
-Two raw scan files in, one report out. The sample below is generated from the
-scans in [`samples/scans/`](samples/scans) — the same vulnerability reported by
-both Nmap and Nuclei is merged into a single finding that keeps the highest
-severity and the evidence from both tools.
+Three raw scan files in, one report out. The sample below is generated from the
+fictional scans in [`samples/scans/`](samples/scans) — the same vulnerability
+reported by both Nmap and Nuclei is merged into a single finding that keeps the
+highest severity and the evidence from both tools, and Burp's web findings sit
+under the same host even though Nmap named it by IP.
 
 ![Reconcile report preview](docs/report-preview.png)
 
@@ -45,6 +45,7 @@ pip install -r enrich/requirements.txt   # or: pip install pydantic typer jinja2
 ./scripts/reconcile-report.sh \
     --nmap samples/scans/nmap-sample.xml \
     --nuclei samples/scans/nuclei-sample.jsonl \
+    --burp samples/scans/burp-sample.xml \
     -o report.html
 ```
 
@@ -60,7 +61,7 @@ Each stage can also be run on its own:
 
 ```bash
 # Ingest + deduplicate (Go) -> normalized findings JSON
-engine/reconcile ingest --nmap scan.xml --nuclei scan.jsonl -o findings.json
+engine/reconcile ingest --nmap scan.xml --nuclei scan.jsonl --burp issues.xml -o findings.json
 
 # Enrich with ATT&CK + reconciled severity + blue-team guidance (Python)
 reconcile-enrich enrich --in findings.json -o enriched.json
@@ -115,6 +116,21 @@ shape:
   not from an LLM guessing CVE numbers at report time.
 - **Untrusted scan text is escaped** in the HTML report, so a crafted hostname
   or banner can't inject markup.
+- **Scanner guidance is kept.** When a tool supplies its own remediation (Burp
+  usually does), that text is used; the knowledge base fills in only what's missing.
+
+### Burp Suite input
+
+Export issues from Burp Suite Professional with **Report selected issues → XML**
+(or **Export issue data** in Burp Suite DAST). Reconcile reads each issue's name,
+host, path, location, severity, confidence, advisory text and CWE classifications.
+
+- Issues marked **False positive** in Burp are skipped.
+- Burp's **confidence** is kept as a tag (`confidence:tentative`) and shown with the evidence.
+- **Requests and responses are never read**, because they often carry session
+  cookies and tokens that don't belong in a report.
+- The XML is parsed with Go's `encoding/xml`, which never resolves external
+  entities, so a malicious export can't read local files (a test covers this).
 
 ## Tests
 
@@ -133,7 +149,8 @@ CI runs the Go tests, the Python tests on 3.11 to 3.13, and the whole pipeline o
 - [x] **Phase 5 — Blue-team knowledge base** · curated detection + remediation
 - [x] **Phase 6 — Render** · Markdown → polished HTML report
 - [x] **Phase 7 — Polish** · sample report, one-command wrapper, docs
-- [ ] *Next:* Burp Suite XML ingest · live CVSS/EPSS backfill · SARIF export
+- [x] **Burp Suite XML ingest** · web findings with CWE mapping and Burp's own remediation
+- [ ] *Next:* live CVSS/EPSS backfill · SARIF export
 
 ## Layout
 

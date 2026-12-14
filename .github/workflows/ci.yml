@@ -54,6 +54,7 @@ jobs:
       - run: make demo 2>&1 | tee demo.log
       - name: The sample report has every finding and its blue-team section
         run: |
-          grep -q "rendered 6 findings" demo.log
+          grep -q "rendered 10 findings" demo.log
+          grep -q "Cross-site scripting (reflected)" samples/report.html   # a Burp finding
           grep -qi "detection" samples/report.html
           grep -q "T1" samples/report.html   # an ATT&CK technique ID
