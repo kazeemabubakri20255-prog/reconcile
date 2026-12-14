@@ -48,3 +48,29 @@ def test_enrich_populates_detection_and_remediation():
     assert "T1190" in f.attack_techniques
     assert f.detection is not None
     assert f.remediation is not None
+
+
+def test_web_application_cwes_get_specific_guidance():
+    from reconcile_enrich.kb import guidance
+    from reconcile_enrich.models import Finding
+
+    cases = {
+        "CWE-79": "onerror=",
+        "CWE-1004": "HttpOnly",
+        "CWE-1104": "software composition analysis",
+        "CWE-523": "Strict-Transport-Security",
+    }
+    for cwe, expected in cases.items():
+        finding = Finding.model_validate(
+            {
+                "id": "x",
+                "title": "t",
+                "severity": "low",
+                "target": {"host": "web.example.com"},
+                "evidence": [{"source_tool": "burp", "reference": "r"}],
+                "cwe_ids": [cwe],
+            }
+        )
+        detection, remediation = guidance(finding)
+        assert expected in detection, cwe
+        assert remediation and "Review the affected component" not in remediation, cwe

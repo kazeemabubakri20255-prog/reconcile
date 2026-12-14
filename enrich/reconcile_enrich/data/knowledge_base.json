@@ -1,5 +1,5 @@
 {
-  "version": "2026.12",
+  "version": "2026.12.1",
   "note": "Curated blue-team guidance keyed to finding type. Each entry gives how a SOC detects the issue and how to remediate it. Matched most-specific first: ATT&CK technique, then CWE, tag, service, any open service, then a safe default. Extend by adding entries.",
   "entries": [
     {
@@ -25,6 +25,30 @@
       "technique": "T1040",
       "detection": "On-path interception is hard to see on the wire, so watch configuration and exposure instead: alert when a service negotiates a deprecated protocol (TLS 1.0/1.1, SSLv3) or a weak cipher, and watch for unexpected ARP changes or promiscuous-mode interfaces that can signal an attacker on the segment. Maps to ATT&CK T1040 (Network Sniffing).",
       "remediation": "Disable deprecated protocols and weak ciphers, enforce TLS 1.2+ with modern cipher suites, enable HSTS for web services, and ensure sensitive data is never transmitted in cleartext."
+    },
+    {
+      "id": "cwe79-cross-site-scripting",
+      "cwe": "CWE-79",
+      "detection": "Search web server and WAF logs for script in parameters, raw or encoded: <script, %3Cscript, javascript: URLs and event handlers such as onerror= or onload=. If the site sends a Content-Security-Policy with a report-to or report-uri endpoint, collect those reports: a spike of blocked inline scripts on one page usually means someone is probing it. Alert when the same source tries many payload variants against one parameter.",
+      "remediation": "Encode output for the context it lands in (HTML body, attribute, JavaScript or URL) and rely on a templating engine that escapes by default instead of building HTML by hand. Validate input against what the field should hold. Add a Content-Security-Policy that forbids inline script, so a missed encoding can't run code. Re-test the reported parameter with the same payload."
+    },
+    {
+      "id": "cwe1004-cookie-without-httponly",
+      "cwe": "CWE-1004",
+      "detection": "Check Set-Cookie headers in proxy or load-balancer logs, or with a header scanner in CI, and alert when a session or authentication cookie is issued without HttpOnly. Treat a new cookie name appearing on login or session endpoints as a change to review.",
+      "remediation": "Set HttpOnly on every cookie that page scripts don't need to read, which includes all session and authentication cookies. Set Secure and an explicit SameSite value at the same time. Most frameworks have one session-cookie setting for this, so fix it there rather than per response."
+    },
+    {
+      "id": "cwe1104-vulnerable-component",
+      "cwe": "CWE-1104",
+      "detection": "Run software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version.",
+      "remediation": "Upgrade the library to a fixed version, or remove it if it's unused. Pin dependency versions, watch the advisories for what you ship, and set a deadline for patching by severity. Re-scan after the upgrade to confirm the old version is no longer served."
+    },
+    {
+      "id": "cwe523-no-hsts",
+      "cwe": "CWE-523",
+      "detection": "Watch for plain-HTTP requests that reach login or account pages instead of being redirected, in access logs for port 80. Monitor the site's response headers from outside, for example with a scheduled header scan, and alert if Strict-Transport-Security disappears or its max-age drops.",
+      "remediation": "Redirect every HTTP request to HTTPS and send Strict-Transport-Security on HTTPS responses with a max-age of at least one year (31536000) and includeSubDomains once every subdomain serves HTTPS. Consider HSTS preloading after that."
     },
     {
       "id": "any-open-service",
