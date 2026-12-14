@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!DOCTYPE issues [
+<!ELEMENT issues (issue*)>
+<!ATTLIST issues burpVersion CDATA "">
+<!ATTLIST issues exportTime CDATA "">
+<!ELEMENT issue (serialNumber, type, name, host, path, location, severity, confidence, issueBackground?, remediationBackground?, vulnerabilityClassifications?, issueDetail?, remediationDetail?, requestresponse*)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+]>
+<!-- Fictional sample export for Reconcile's tests: every host, path and value is made up. -->
+<issues burpVersion="2026.10" exportTime="Sat Dec 12 21:04:11 WAT 2026">
+  <issue>
+    <serialNumber>7432108815560001</serialNumber>
+    <type>2097920</type>
+    <name>Cross-site scripting (reflected)</name>
+    <host ip="10.10.10.5">https://web.example.com</host>
+    <path><![CDATA[/search]]></path>
+    <location><![CDATA[/search [q URL parameter]]]></location>
+    <severity>High</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>Reflected cross-site scripting vulnerabilities arise when data is copied from a request and echoed into the application's immediate response in an unsafe way.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Validate input on arrival and <b>HTML-encode</b> user-controllable data when it is copied into responses.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')</a></li><li><a href="https://cwe.mitre.org/data/definitions/116.html">CWE-116: Improper Encoding or Escaping of Output</a></li></ul>]]></vulnerabilityClassifications>
+    <issueDetail><![CDATA[The value of the <b>q</b> request parameter is copied into the HTML document as plain text between tags. The payload <b>&lt;script&gt;alert(1)&lt;/script&gt;</b> was submitted and returned unmodified.]]></issueDetail>
+    <requestresponse>
+      <request method="GET" base64="true"><![CDATA[R0VUIC9zZWFyY2g/cT08c2NyaXB0PiBIVFRQLzEuMQ0KQ29va2llOiBzZXNzaW9uPXNlY3JldA0KDQo=]]></request>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>7432108815560002</serialNumber>
+    <type>5244416</type>
+    <name>Cookie without HttpOnly flag set</name>
+    <host ip="10.10.10.5">https://web.example.com</host>
+    <path><![CDATA[/login]]></path>
+    <location><![CDATA[/login]]></location>
+    <severity>Low</severity>
+    <confidence>Firm</confidence>
+    <issueBackground><![CDATA[<p>If the HttpOnly attribute is set on a cookie, client-side JavaScript cannot read or modify it.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Set the HttpOnly flag on every cookie that scripts don't need.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/16.html">CWE-16: Configuration</a></li><li><a href="https://cwe.mitre.org/data/definitions/1004.html">CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag</a></li></ul>]]></vulnerabilityClassifications>
+    <issueDetail><![CDATA[The following cookie was issued by the application and does not have the HttpOnly flag set:<ul><li>session</li></ul>]]></issueDetail>
+  </issue>
+  <issue>
+    <serialNumber>7432108815560003</serialNumber>
+    <type>5245952</type>
+    <name>Vulnerable JavaScript dependency</name>
+    <host ip="10.10.10.5">https://web.example.com</host>
+    <path><![CDATA[/static/js/jquery-3.4.1.min.js]]></path>
+    <location><![CDATA[/static/js/jquery-3.4.1.min.js]]></location>
+    <severity>Low</severity>
+    <confidence>Tentative</confidence>
+    <issueBackground><![CDATA[<p>The use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Develop a patch-management strategy for third-party components.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/1104.html">CWE-1104: Use of Unmaintained Third Party Components</a></li></ul>]]></vulnerabilityClassifications>
+    <issueDetail><![CDATA[We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.]]></issueDetail>
+    <remediationDetail><![CDATA[Upgrade jQuery to 3.5.0 or later.]]></remediationDetail>
+  </issue>
+  <issue>
+    <serialNumber>7432108815560004</serialNumber>
+    <type>1049088</type>
+    <name>SQL injection</name>
+    <host ip="10.10.10.5">https://web.example.com</host>
+    <path><![CDATA[/products]]></path>
+    <location><![CDATA[/products [id URL parameter]]]></location>
+    <severity>False positive</severity>
+    <confidence>Tentative</confidence>
+    <issueDetail><![CDATA[Marked as a false positive after manual review.]]></issueDetail>
+  </issue>
+  <issue>
+    <serialNumber>7432108815560005</serialNumber>
+    <type>16777984</type>
+    <name>Strict transport security not enforced</name>
+    <host ip="10.10.10.5">https://web.example.com</host>
+    <path><![CDATA[/]]></path>
+    <location><![CDATA[/]]></location>
+    <severity>Information</severity>
+    <confidence>Certain</confidence>
+    <issueBackground><![CDATA[<p>The application fails to prevent users from connecting to it over unencrypted connections.</p>]]></issueBackground>
+    <remediationBackground><![CDATA[<p>Send the Strict-Transport-Security header on every HTTPS response.</p>]]></remediationBackground>
+    <vulnerabilityClassifications><![CDATA[<ul><li><a href="https://cwe.mitre.org/data/definitions/523.html">CWE-523: Unprotected Transport of Credentials</a></li></ul>]]></vulnerabilityClassifications>
+  </issue>
+</issues>
