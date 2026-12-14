@@ -4,9 +4,9 @@
 #   scanner output  ->  ingest + dedupe (Go)  ->  enrich (Python)  ->  report
 #
 # Usage:
-#   scripts/reconcile-report.sh --nmap scan.xml --nuclei scan.jsonl -o report.html
+#   scripts/reconcile-report.sh --nmap scan.xml --nuclei scan.jsonl --burp issues.xml -o report.html
 #
-# At least one of --nmap / --nuclei is required. The output format is inferred
+# At least one of --nmap / --nuclei / --burp is required. The output format is inferred
 # from the -o extension (.html or .md).
 
 set -euo pipefail
@@ -16,12 +16,14 @@ ENGINE="$ROOT/engine/reconcile"
 
 NMAP=""
 NUCLEI=""
+BURP=""
 OUT="report.html"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --nmap)   NMAP="$2"; shift 2 ;;
     --nuclei) NUCLEI="$2"; shift 2 ;;
+    --burp)   BURP="$2"; shift 2 ;;
     -o|--out) OUT="$2"; shift 2 ;;
     -h|--help)
       grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -29,8 +31,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$NMAP" && -z "$NUCLEI" ]]; then
-  echo "error: provide at least one of --nmap or --nuclei" >&2
+if [[ -z "$NMAP" && -z "$NUCLEI" && -z "$BURP" ]]; then
+  echo "error: provide at least one of --nmap, --nuclei or --burp" >&2
   exit 1
 fi
 
@@ -49,6 +51,7 @@ trap 'rm -rf "$TMP"' EXIT
 INGEST_ARGS=()
 [[ -n "$NMAP" ]]   && INGEST_ARGS+=(--nmap "$NMAP")
 [[ -n "$NUCLEI" ]] && INGEST_ARGS+=(--nuclei "$NUCLEI")
+[[ -n "$BURP" ]]   && INGEST_ARGS+=(--burp "$BURP")
 
 "$ENGINE" ingest "${INGEST_ARGS[@]}" -o "$TMP/findings.json"
 python3 -m reconcile_enrich.cli enrich --in "$TMP/findings.json" -o "$TMP/enriched.json"

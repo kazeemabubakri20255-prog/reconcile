@@ -18,6 +18,7 @@ demo: build
 	./scripts/reconcile-report.sh \
 		--nmap samples/scans/nmap-sample.xml \
 		--nuclei samples/scans/nuclei-sample.jsonl \
+		--burp samples/scans/burp-sample.xml \
 		-o samples/report.html
 
 clean:
