@@ -118,6 +118,8 @@ func mergeGroup(findings []model.Finding, members []int, canon map[string]string
 		Severity:    p.Severity,
 		Target:      target,
 		Description: p.Description,
+		Remediation: p.Remediation,
+		Detection:   p.Detection,
 	}
 
 	var cves, cwes, tags, techniques []string
@@ -139,6 +141,13 @@ func mergeGroup(findings []model.Finding, members []int, canon map[string]string
 			}
 			seenEv[key] = true
 			evidence = append(evidence, e)
+		}
+		// Keep scanner-supplied guidance: the primary's first, then any other member's.
+		if out.Remediation == nil && f.Remediation != nil {
+			out.Remediation = f.Remediation
+		}
+		if out.Detection == nil && f.Detection != nil {
+			out.Detection = f.Detection
 		}
 		// Keep the highest CVSS and its vector.
 		if f.CVSSScore != nil && (out.CVSSScore == nil || *f.CVSSScore > *out.CVSSScore) {

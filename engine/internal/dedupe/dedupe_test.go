@@ -116,3 +116,46 @@ func TestMergeEmpty(t *testing.T) {
 		t.Errorf("expected nil for empty input, got %v", got)
 	}
 }
+
+func TestMergeKeepsScannerRemediationAndDetection(t *testing.T) {
+	port := 443
+	fix := "Upgrade jQuery to 3.5.0 or later."
+	watch := "Alert on requests for the old library path."
+	withFix := model.Finding{
+		Title: "Vulnerable JavaScript dependency", Severity: model.SeverityLow,
+		Target:      model.Target{Host: "web.example.com", Port: &port},
+		Evidence:    []model.Evidence{{SourceTool: model.ToolBurp, Reference: "a"}},
+		Remediation: &fix,
+	}
+	withDetection := model.Finding{
+		Title: "Vulnerable JavaScript dependency", Severity: model.SeverityLow,
+		Target:    model.Target{Host: "web.example.com", Port: &port},
+		Evidence:  []model.Evidence{{SourceTool: model.ToolNuclei, Reference: "b"}},
+		Detection: &watch,
+	}
+	for _, order := range [][]model.Finding{{withFix, withDetection}, {withDetection, withFix}} {
+		got := Merge(order, nil)
+		if len(got) != 1 {
+			t.Fatalf("expected one merged finding, got %d", len(got))
+		}
+		if got[0].Remediation == nil || *got[0].Remediation != fix {
+			t.Errorf("remediation lost: %v", got[0].Remediation)
+		}
+		if got[0].Detection == nil || *got[0].Detection != watch {
+			t.Errorf("detection lost: %v", got[0].Detection)
+		}
+	}
+}
+
+func TestMergeKeepsGuidanceOnSingleFindings(t *testing.T) {
+	fix := "Set HttpOnly."
+	got := Merge([]model.Finding{{
+		Title: "Cookie without HttpOnly flag set", Severity: model.SeverityLow,
+		Target:      model.Target{Host: "web.example.com"},
+		Evidence:    []model.Evidence{{SourceTool: model.ToolBurp, Reference: "c"}},
+		Remediation: &fix,
+	}}, nil)
+	if got[0].Remediation == nil || *got[0].Remediation != fix {
+		t.Errorf("remediation lost on an unmerged finding: %v", got[0].Remediation)
+	}
+}
