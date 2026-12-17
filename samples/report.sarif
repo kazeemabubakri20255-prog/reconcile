@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Reconcile",
+          "semanticVersion": "0.2.0",
+          "informationUri": "https://github.com/kazeemabubakri20255-prog/reconcile",
+          "rules": [
+            {
+              "id": "CVE-2020-11022",
+              "name": "Vulnerable JavaScript dependency",
+              "shortDescription": {
+                "text": "Vulnerable JavaScript dependency"
+              },
+              "fullDescription": {
+                "text": "We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.\n\nThe use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities."
+              },
+              "help": {
+                "text": "We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.\n\nThe use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities.\n\n**Remediation**\n\nUpgrade jQuery to 3.5.0 or later.\n\nDevelop a patch-management strategy for third-party components.\n\n**Detection**\n\nRun software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version.",
+                "markdown": "We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.\n\nThe use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities.\n\n**Remediation**\n\nUpgrade jQuery to 3.5.0 or later.\n\nDevelop a patch-management strategy for third-party components.\n\n**Detection**\n\nRun software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-1104",
+                  "confidence:tentative"
+                ],
+                "security-severity": "2.5"
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2020-11022"
+            },
+            {
+              "id": "CVE-2021-41773",
+              "name": "Apache 2.4.49 Path Traversal / RCE",
+              "shortDescription": {
+                "text": "Apache 2.4.49 Path Traversal / RCE"
+              },
+              "fullDescription": {
+                "text": "Apache HTTP Server 2.4.49 is vulnerable to path traversal and remote code execution via a crafted request."
+              },
+              "help": {
+                "text": "Apache HTTP Server 2.4.49 is vulnerable to path traversal and remote code execution via a crafted request.\n\n**Remediation**\n\nPatch the affected software to a fixed version and remove or disable the vulnerable component if it isn't needed (for CVE-2021-41773, move off Apache 2.4.49 and disable mod_cgi where unused). Put the service behind a WAF with the matching rule enabled, enforce least privilege on the web server's filesystem access, and re-test to confirm the exploit no longer succeeds.\n\n**Detection**\n\nWatch web server and WAF logs for the exploit's signature. For path traversal that means requests carrying ../ or encoded ..%2f and %2e sequences, especially against cgi-bin, admin, or API paths; for injection, unusual payloads in parameters. Alert on bursts of 4xx/5xx from one source and on any 200 response to a request that reaches a file outside the web root. These map to ATT&CK T1190 (Exploit Public-Facing Application).",
+                "markdown": "Apache HTTP Server 2.4.49 is vulnerable to path traversal and remote code execution via a crafted request.\n\n**Remediation**\n\nPatch the affected software to a fixed version and remove or disable the vulnerable component if it isn't needed (for CVE-2021-41773, move off Apache 2.4.49 and disable mod_cgi where unused). Put the service behind a WAF with the matching rule enabled, enforce least privilege on the web server's filesystem access, and re-test to confirm the exploit no longer succeeds.\n\n**Detection**\n\nWatch web server and WAF logs for the exploit's signature. For path traversal that means requests carrying ../ or encoded ..%2f and %2e sequences, especially against cgi-bin, admin, or API paths; for injection, unusual payloads in parameters. Alert on bursts of 4xx/5xx from one source and on any 200 response to a request that reaches a file outside the web root. These map to ATT&CK T1190 (Exploit Public-Facing Application)."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-22",
+                  "attack/T1190",
+                  "cve",
+                  "cve2021",
+                  "apache",
+                  "lfi",
+                  "rce"
+                ],
+                "security-severity": "9.8"
+              },
+              "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773"
+            },
+            {
+              "id": "RECONCILE-cookie-without-httponly-flag-set",
+              "name": "Cookie without HttpOnly flag set",
+              "shortDescription": {
+                "text": "Cookie without HttpOnly flag set"
+              },
+              "fullDescription": {
+                "text": "The following cookie was issued by the application and does not have the HttpOnly flag set:- session\n\nIf the HttpOnly attribute is set on a cookie, client-side JavaScript cannot read or modify it."
+              },
+              "help": {
+                "text": "The following cookie was issued by the application and does not have the HttpOnly flag set:- session\n\nIf the HttpOnly attribute is set on a cookie, client-side JavaScript cannot read or modify it.\n\n**Remediation**\n\nSet the HttpOnly flag on every cookie that scripts don't need.\n\n**Detection**\n\nCheck Set-Cookie headers in proxy or load-balancer logs, or with a header scanner in CI, and alert when a session or authentication cookie is issued without HttpOnly. Treat a new cookie name appearing on login or session endpoints as a change to review.",
+                "markdown": "The following cookie was issued by the application and does not have the HttpOnly flag set:- session\n\nIf the HttpOnly attribute is set on a cookie, client-side JavaScript cannot read or modify it.\n\n**Remediation**\n\nSet the HttpOnly flag on every cookie that scripts don't need.\n\n**Detection**\n\nCheck Set-Cookie headers in proxy or load-balancer logs, or with a header scanner in CI, and alert when a session or authentication cookie is issued without HttpOnly. Treat a new cookie name appearing on login or session endpoints as a change to review."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-16",
+                  "external/cwe/cwe-1004",
+                  "confidence:firm"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "RECONCILE-cross-site-scripting-reflected",
+              "name": "Cross-site scripting (reflected)",
+              "shortDescription": {
+                "text": "Cross-site scripting (reflected)"
+              },
+              "fullDescription": {
+                "text": "The value of the q request parameter is copied into the HTML document as plain text between tags. The payload <script>alert(1)</script> was submitted and returned unmodified.\n\nReflected cross-site scripting vulnerabilities arise when data is copied from a request and echoed into the application's immediate response in an unsafe way."
+              },
+              "help": {
+                "text": "The value of the q request parameter is copied into the HTML document as plain text between tags. The payload <script>alert(1)</script> was submitted and returned unmodified.\n\nReflected cross-site scripting vulnerabilities arise when data is copied from a request and echoed into the application's immediate response in an unsafe way.\n\n**Remediation**\n\nValidate input on arrival and HTML-encode user-controllable data when it is copied into responses.\n\n**Detection**\n\nSearch web server and WAF logs for script in parameters, raw or encoded: <script, %3Cscript, javascript: URLs and event handlers such as onerror= or onload=. If the site sends a Content-Security-Policy with a report-to or report-uri endpoint, collect those reports: a spike of blocked inline scripts on one page usually means someone is probing it. Alert when the same source tries many payload variants against one parameter.",
+                "markdown": "The value of the q request parameter is copied into the HTML document as plain text between tags. The payload <script>alert(1)</script> was submitted and returned unmodified.\n\nReflected cross-site scripting vulnerabilities arise when data is copied from a request and echoed into the application's immediate response in an unsafe way.\n\n**Remediation**\n\nValidate input on arrival and HTML-encode user-controllable data when it is copied into responses.\n\n**Detection**\n\nSearch web server and WAF logs for script in parameters, raw or encoded: <script, %3Cscript, javascript: URLs and event handlers such as onerror= or onload=. If the site sends a Content-Security-Policy with a report-to or report-uri endpoint, collect those reports: a spike of blocked inline scripts on one page usually means someone is probing it. Alert when the same source tries many payload variants against one parameter."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-79",
+                  "external/cwe/cwe-116",
+                  "confidence:certain"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "RECONCILE-mysql-native-password-authentication-exposed",
+              "name": "MySQL Native Password Authentication Exposed",
+              "shortDescription": {
+                "text": "MySQL Native Password Authentication Exposed"
+              },
+              "fullDescription": {
+                "text": "The MySQL server exposes native password authentication to the network."
+              },
+              "help": {
+                "text": "The MySQL server exposes native password authentication to the network.\n\n**Remediation**\n\nReview the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.\n\n**Detection**\n\nEnsure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.",
+                "markdown": "The MySQL server exposes native password authentication to the network.\n\n**Remediation**\n\nReview the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.\n\n**Detection**\n\nEnsure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "network",
+                  "mysql"
+                ],
+                "security-severity": "2.5"
+              }
+            },
+            {
+              "id": "RECONCILE-open-http-service-on-80-tcp",
+              "name": "Open http service on 80/tcp",
+              "shortDescription": {
+                "text": "Open http service on 80/tcp"
+              },
+              "fullDescription": {
+                "text": "Nmap found an open http service on port 80/tcp of 10.10.10.5."
+              },
+              "help": {
+                "text": "Nmap found an open http service on port 80/tcp of 10.10.10.5.\n\n**Remediation**\n\nConfirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.\n\n**Detection**\n\nTreat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible.",
+                "markdown": "Nmap found an open http service on port 80/tcp of 10.10.10.5.\n\n**Remediation**\n\nConfirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.\n\n**Detection**\n\nTreat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "0.0"
+              }
+            },
+            {
+              "id": "RECONCILE-open-mysql-service-on-3306-tcp",
+              "name": "Open mysql service on 3306/tcp",
+              "shortDescription": {
+                "text": "Open mysql service on 3306/tcp"
+              },
+              "fullDescription": {
+                "text": "Nmap found an open mysql service on port 3306/tcp of 10.10.10.6."
+              },
+              "help": {
+                "text": "Nmap found an open mysql service on port 3306/tcp of 10.10.10.6.\n\n**Remediation**\n\nConfirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.\n\n**Detection**\n\nTreat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible.",
+                "markdown": "Nmap found an open mysql service on port 3306/tcp of 10.10.10.6.\n\n**Remediation**\n\nConfirm the service genuinely needs to be exposed. If not, firewall it off or bind it to localhost or an internal interface. If it does, keep it patched and place it behind network controls such as an IP allowlist or VPN.\n\n**Detection**\n\nTreat this as attack surface: monitor connection volume and source diversity to the port, since a spike or scanning from new sources is an early sign of targeting. Make sure the service's own logs are shipped to your SIEM so authentication and errors are visible."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "0.0"
+              }
+            },
+            {
+              "id": "RECONCILE-open-ssh-service-on-22-tcp",
+              "name": "Open ssh service on 22/tcp",
+              "shortDescription": {
+                "text": "Open ssh service on 22/tcp"
+              },
+              "fullDescription": {
+                "text": "Nmap found an open ssh service on port 22/tcp of 10.10.10.5."
+              },
+              "help": {
+                "text": "Nmap found an open ssh service on port 22/tcp of 10.10.10.5.\n\n**Remediation**\n\nRestrict the service to a VPN or an IP allowlist rather than exposing it to the whole internet. Require key-based or MFA authentication, disable password and root login where possible, and rate-limit or fail2ban repeated attempts.\n\n**Detection**\n\nAlert on remote-service logins from new geographies, at odd hours, or following repeated failures (a brute-force pattern). For SSH, monitor auth.log / journald for Accepted and Failed entries; for RDP, Windows Event IDs 4624 and 4625. Flag any successful login that arrives right after a run of failures. Maps to ATT&CK T1133 (External Remote Services).",
+                "markdown": "Nmap found an open ssh service on port 22/tcp of 10.10.10.5.\n\n**Remediation**\n\nRestrict the service to a VPN or an IP allowlist rather than exposing it to the whole internet. Require key-based or MFA authentication, disable password and root login where possible, and rate-limit or fail2ban repeated attempts.\n\n**Detection**\n\nAlert on remote-service logins from new geographies, at odd hours, or following repeated failures (a brute-force pattern). For SSH, monitor auth.log / journald for Accepted and Failed entries; for RDP, Windows Event IDs 4624 and 4625. Flag any successful login that arrives right after a run of failures. Maps to ATT&CK T1133 (External Remote Services)."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "attack/T1133"
+                ],
+                "security-severity": "0.0"
+              }
+            },
+            {
+              "id": "RECONCILE-strict-transport-security-not-enforced",
+              "name": "Strict transport security not enforced",
+              "shortDescription": {
+                "text": "Strict transport security not enforced"
+              },
+              "fullDescription": {
+                "text": "The application fails to prevent users from connecting to it over unencrypted connections."
+              },
+              "help": {
+                "text": "The application fails to prevent users from connecting to it over unencrypted connections.\n\n**Remediation**\n\nSend the Strict-Transport-Security header on every HTTPS response.\n\n**Detection**\n\nWatch for plain-HTTP requests that reach login or account pages instead of being redirected, in access logs for port 80. Monitor the site's response headers from outside, for example with a scheduled header scan, and alert if Strict-Transport-Security disappears or its max-age drops.",
+                "markdown": "The application fails to prevent users from connecting to it over unencrypted connections.\n\n**Remediation**\n\nSend the Strict-Transport-Security header on every HTTPS response.\n\n**Detection**\n\nWatch for plain-HTTP requests that reach login or account pages instead of being redirected, in access logs for port 80. Monitor the site's response headers from outside, for example with a scheduled header scan, and alert if Strict-Transport-Security disappears or its max-age drops."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-523",
+                  "confidence:certain"
+                ],
+                "security-severity": "0.0"
+              }
+            },
+            {
+              "id": "RECONCILE-tls-version-detection",
+              "name": "TLS Version Detection",
+              "shortDescription": {
+                "text": "TLS Version Detection"
+              },
+              "fullDescription": {
+                "text": "Detected the TLS protocol versions supported by the server."
+              },
+              "help": {
+                "text": "Detected the TLS protocol versions supported by the server.\n\n**Remediation**\n\nReview the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.\n\n**Detection**\n\nEnsure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.",
+                "markdown": "Detected the TLS protocol versions supported by the server.\n\n**Remediation**\n\nReview the affected component against the vendor's hardening guidance, apply the relevant fix or configuration change, and re-test to confirm the issue is resolved.\n\n**Detection**\n\nEnsure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssl",
+                  "tls"
+                ],
+                "security-severity": "0.0"
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "generatedBy": "reconcile-engine/0.1.0",
+        "schemaVersion": "1.0"
+      },
+      "results": [
+        {
+          "ruleId": "CVE-2021-41773",
+          "level": "error",
+          "message": {
+            "text": "Apache 2.4.49 Path Traversal / RCE on https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd (reported by nmap, nuclei)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "2bcf18b9792f"
+          },
+          "properties": {
+            "severity": "critical",
+            "target": "https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd",
+            "cve": [
+              "CVE-2021-41773",
+              "CVE-2021-42013"
+            ],
+            "cwe": [
+              "CWE-22"
+            ],
+            "attack": [
+              {
+                "id": "T1190",
+                "name": "Exploit Public-Facing Application"
+              }
+            ],
+            "cvss": {
+              "score": 9.8,
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+            },
+            "evidence": [
+              {
+                "tool": "nmap",
+                "reference": "port-scan",
+                "detail": "Apache httpd 2.4.49"
+              },
+              {
+                "tool": "nmap",
+                "reference": "script:ssl-enum-ciphers",
+                "detail": "TLSv1.0 supported; weak ciphers present"
+              },
+              {
+                "tool": "nmap",
+                "reference": "script:vulners",
+                "detail": "CVE-2021-41773   7.5   https://vulners.com/cve/CVE-2021-41773\n  CVE-2021-42013   7.5"
+              },
+              {
+                "tool": "nuclei",
+                "reference": "CVE-2021-41773",
+                "detail": "matched at https://web.example.com/cgi-bin/.%2e/.%2e/.%2e/etc/passwd"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-cross-site-scripting-reflected",
+          "level": "error",
+          "message": {
+            "text": "Cross-site scripting (reflected) on https://web.example.com/search (reported by burp)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/search"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "3041d8268722"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "https://web.example.com/search",
+            "cve": [],
+            "cwe": [
+              "CWE-79",
+              "CWE-116"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "burp",
+                "reference": "Cross-site scripting (reflected)",
+                "detail": "/search [q URL parameter] (confidence: certain)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-mysql-native-password-authentication-exposed",
+          "level": "note",
+          "message": {
+            "text": "MySQL Native Password Authentication Exposed on 10.10.10.6:3306 (reported by nuclei)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "10.10.10.6",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "10.10.10.6:3306"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "bbd1c7eeae47"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "10.10.10.6:3306",
+            "cve": [],
+            "cwe": [],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "nuclei",
+                "reference": "mysql-native-password",
+                "detail": "matched at 10.10.10.6:3306"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-cookie-without-httponly-flag-set",
+          "level": "note",
+          "message": {
+            "text": "Cookie without HttpOnly flag set on https://web.example.com/login (reported by burp)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/login"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "6ded56fee521"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "https://web.example.com/login",
+            "cve": [],
+            "cwe": [
+              "CWE-16",
+              "CWE-1004"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "burp",
+                "reference": "Cookie without HttpOnly flag set",
+                "detail": "/login (confidence: firm)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "CVE-2020-11022",
+          "level": "note",
+          "message": {
+            "text": "Vulnerable JavaScript dependency on https://web.example.com/static/js/jquery-3.4.1.min.js (reported by burp)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/static/js/jquery-3.4.1.min.js"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "48aedcc3be23"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "https://web.example.com/static/js/jquery-3.4.1.min.js",
+            "cve": [
+              "CVE-2020-11022",
+              "CVE-2020-11023"
+            ],
+            "cwe": [
+              "CWE-1104"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "burp",
+                "reference": "Vulnerable JavaScript dependency",
+                "detail": "/static/js/jquery-3.4.1.min.js (confidence: tentative)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-open-mysql-service-on-3306-tcp",
+          "level": "note",
+          "message": {
+            "text": "Open mysql service on 3306/tcp on 10.10.10.6:3306 (reported by nmap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "10.10.10.6",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "10.10.10.6:3306"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "92e57521b5f1"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "10.10.10.6:3306",
+            "cve": [],
+            "cwe": [],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "nmap",
+                "reference": "port-scan",
+                "detail": "MySQL 5.7.33"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-open-http-service-on-80-tcp",
+          "level": "note",
+          "message": {
+            "text": "Open http service on 80/tcp on web.example.com:80 (reported by nmap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web.example.com:80"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "9c8aa357ee47"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "web.example.com:80",
+            "cve": [],
+            "cwe": [],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "nmap",
+                "reference": "port-scan",
+                "detail": "Apache httpd 2.4.49"
+              },
+              {
+                "tool": "nmap",
+                "reference": "script:http-server-header",
+                "detail": "Apache/2.4.49 (Unix)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-open-ssh-service-on-22-tcp",
+          "level": "note",
+          "message": {
+            "text": "Open ssh service on 22/tcp on web.example.com:22 (reported by nmap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web.example.com:22"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "9f256785e60a"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "web.example.com:22",
+            "cve": [],
+            "cwe": [],
+            "attack": [
+              {
+                "id": "T1133",
+                "name": "External Remote Services"
+              }
+            ],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "nmap",
+                "reference": "port-scan",
+                "detail": "OpenSSH 8.2p1 Ubuntu protocol 2.0"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-strict-transport-security-not-enforced",
+          "level": "note",
+          "message": {
+            "text": "Strict transport security not enforced on https://web.example.com/ (reported by burp)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "9a9e6aa030ce"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "https://web.example.com/",
+            "cve": [],
+            "cwe": [
+              "CWE-523"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "burp",
+                "reference": "Strict transport security not enforced",
+                "detail": "/ (confidence: certain)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-tls-version-detection",
+          "level": "note",
+          "message": {
+            "text": "TLS Version Detection on web.example.com:443 (reported by nuclei)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web.example.com:443"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "c5034f697b30"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "web.example.com:443",
+            "cve": [],
+            "cwe": [],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "nuclei",
+                "reference": "tls-version",
+                "detail": "matched at web.example.com:443"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
