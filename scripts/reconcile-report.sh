@@ -5,9 +5,11 @@
 #
 # Usage:
 #   scripts/reconcile-report.sh --nmap scan.xml --nuclei scan.jsonl --burp issues.xml -o report.html
+#   scripts/reconcile-report.sh --nmap scan.xml -o findings.sarif --anchor scans/scan.xml   # SARIF for GitHub
 #
 # At least one of --nmap / --nuclei / --burp is required. The output format is inferred
-# from the -o extension (.html or .md).
+# from the -o extension (.html, .md or .sarif). --anchor (SARIF only) attaches every
+# result to a repository file so GitHub code scanning can show it.
 
 set -euo pipefail
 
@@ -18,6 +20,7 @@ NMAP=""
 NUCLEI=""
 BURP=""
 OUT="report.html"
+ANCHOR=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -25,6 +28,7 @@ while [[ $# -gt 0 ]]; do
     --nuclei) NUCLEI="$2"; shift 2 ;;
     --burp)   BURP="$2"; shift 2 ;;
     -o|--out) OUT="$2"; shift 2 ;;
+    --anchor) ANCHOR="$2"; shift 2 ;;
     -h|--help)
       grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 1 ;;
@@ -55,6 +59,8 @@ INGEST_ARGS=()
 
 "$ENGINE" ingest "${INGEST_ARGS[@]}" -o "$TMP/findings.json"
 python3 -m reconcile_enrich.cli enrich --in "$TMP/findings.json" -o "$TMP/enriched.json"
-python3 -m reconcile_enrich.cli render --in "$TMP/enriched.json" -o "$OUT"
+RENDER_ARGS=(--in "$TMP/enriched.json" -o "$OUT")
+[[ -n "$ANCHOR" ]] && RENDER_ARGS+=(--anchor "$ANCHOR")
+python3 -m reconcile_enrich.cli render "${RENDER_ARGS[@]}"
 
 echo "report written to $OUT"
