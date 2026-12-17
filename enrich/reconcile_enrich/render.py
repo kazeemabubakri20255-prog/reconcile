@@ -76,15 +76,33 @@ def render_markdown(report: Report) -> str:
     return _env().get_template("report.md").render(**_context(report))
 
 
-def render(report: Report, fmt: str) -> str:
+FORMATS = ("html", "md", "sarif")
+
+
+def render(report: Report, fmt: str, anchor: str | None = None) -> str:
+    if fmt == "sarif":
+        from .sarif import render_sarif
+
+        return render_sarif(report, anchor=anchor)
     return render_markdown(report) if fmt == "md" else render_html(report)
 
 
-def write(report: Report, path: str | Path, fmt: str | None = None) -> str:
+def infer_format(path: str | Path) -> str:
+    name = Path(path).name.lower()
+    if name.endswith((".sarif", ".sarif.json")):
+        return "sarif"
+    if name.endswith((".md", ".markdown")):
+        return "md"
+    return "html"
+
+
+def write(
+    report: Report, path: str | Path, fmt: str | None = None, anchor: str | None = None
+) -> str:
     """Render to path; infer format from the extension when fmt is None.
     Returns the format used."""
-    p = Path(path)
-    if fmt is None:
-        fmt = "md" if p.suffix.lower() in (".md", ".markdown") else "html"
-    p.write_text(render(report, fmt), encoding="utf-8")
+    fmt = fmt or infer_format(path)
+    if fmt not in FORMATS:
+        raise ValueError(f"unknown format {fmt!r}; use one of {', '.join(FORMATS)}")
+    Path(path).write_text(render(report, fmt, anchor), encoding="utf-8")
     return fmt
