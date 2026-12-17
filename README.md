@@ -119,6 +119,30 @@ shape:
 - **Scanner guidance is kept.** When a tool supplies its own remediation (Burp
   usually does), that text is used; the knowledge base fills in only what's missing.
 
+### SARIF and GitHub code scanning
+
+Give the output a `.sarif` extension to get SARIF 2.1.0 instead of a report:
+
+```bash
+./scripts/reconcile-report.sh --nmap scan.xml --burp issues.xml -o findings.sarif
+```
+
+Each finding becomes a result with its severity as the SARIF level and a `security-severity`
+(the CVSS score when there is one), CWE and ATT&CK tags, and the remediation and detection
+guidance as the rule's help text. Findings sharing a CVE share a rule, and the engine's stable
+finding ID is the fingerprint, so an alert tracks the same issue from one scan to the next.
+
+The location is the finding's URL (or `host:port`). GitHub code scanning only shows alerts
+attached to a file in the repository, so for GitHub pass `--anchor` with a file you've committed,
+such as the scan itself; the real target stays in the message and properties:
+
+```yaml
+- run: ./scripts/reconcile-report.sh --nmap scans/staging.xml -o reconcile.sarif --anchor scans/staging.xml
+- uses: github/codeql-action/upload-sarif@v3
+  with:
+    sarif_file: reconcile.sarif
+```
+
 ### Burp Suite input
 
 Export issues from Burp Suite Professional with **Report selected issues → XML**
@@ -150,7 +174,8 @@ CI runs the Go tests, the Python tests on 3.11 to 3.13, and the whole pipeline o
 - [x] **Phase 6 — Render** · Markdown → polished HTML report
 - [x] **Phase 7 — Polish** · sample report, one-command wrapper, docs
 - [x] **Burp Suite XML ingest** · web findings with CWE mapping and Burp's own remediation
-- [ ] *Next:* live CVSS/EPSS backfill · SARIF export
+- [x] **SARIF 2.1.0 export** · for GitHub code scanning, validated against the schema in CI
+- [ ] *Next:* live CVSS/EPSS backfill
 
 ## Layout
 
