@@ -36,6 +36,7 @@ class SourceTool(str, Enum):
     nmap = "nmap"
     nuclei = "nuclei"
     burp = "burp"
+    zap = "zap"
 
 
 class Target(BaseModel):

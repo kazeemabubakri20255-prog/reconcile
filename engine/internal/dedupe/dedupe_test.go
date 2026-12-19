@@ -159,3 +159,32 @@ func TestMergeKeepsGuidanceOnSingleFindings(t *testing.T) {
 		t.Errorf("remediation lost on an unmerged finding: %v", got[0].Remediation)
 	}
 }
+
+// Burp and ZAP both flag the old jQuery under different names. The shared CVEs on
+// the same host make it one finding, with ZAP's higher severity and both tools' evidence.
+func TestMergeBurpAndZAPOnSharedCVE(t *testing.T) {
+	burp, err := ingest.ParseBurp("../../testdata/burp-sample.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	zap, err := ingest.ParseZAP("../../testdata/zap-sample.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	all := append(append([]model.Finding{}, burp.Findings...), zap.Findings...)
+	merged := Merge(all, burp.HostAliases)
+	if len(merged) != len(all)-1 {
+		t.Fatalf("expected exactly one merge, got %d findings from %d", len(merged), len(all))
+	}
+	for _, f := range merged {
+		if len(f.CVEIDs) == 0 {
+			continue
+		}
+		if f.Severity != model.SeverityMedium || len(f.Evidence) != 2 {
+			t.Errorf("merged jQuery finding = %s, %d evidence", f.Severity, len(f.Evidence))
+		}
+		if f.Evidence[0].SourceTool == f.Evidence[1].SourceTool {
+			t.Errorf("evidence should come from both tools: %+v", f.Evidence)
+		}
+	}
+}

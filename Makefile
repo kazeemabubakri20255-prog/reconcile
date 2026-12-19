@@ -19,11 +19,13 @@ demo: build
 		--nmap samples/scans/nmap-sample.xml \
 		--nuclei samples/scans/nuclei-sample.jsonl \
 		--burp samples/scans/burp-sample.xml \
+		--zap samples/scans/zap-sample.json \
 		-o samples/report.html
 	./scripts/reconcile-report.sh \
 		--nmap samples/scans/nmap-sample.xml \
 		--nuclei samples/scans/nuclei-sample.jsonl \
 		--burp samples/scans/burp-sample.xml \
+		--zap samples/scans/zap-sample.json \
 		-o samples/report.sarif
 
 clean:

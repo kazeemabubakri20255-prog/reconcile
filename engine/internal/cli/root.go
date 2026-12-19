@@ -3,15 +3,15 @@ package cli
 
 import "github.com/spf13/cobra"
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 var rootCmd = &cobra.Command{
 	Use:   "reconcile",
 	Short: "Reconcile — turn raw scanner output into one clean, enriched set of findings",
 	Long: `Reconcile is the Go engine of the Reconcile toolchain.
 
-It ingests machine-readable output from security scanners (Nmap, Nuclei, and
-later Burp), normalizes every result into a single Finding shape, and
+It ingests machine-readable output from security scanners (Nmap, Nuclei,
+Burp Suite and ZAP), normalizes every result into a single Finding shape, and
 deduplicates issues that more than one tool reported. The result is emitted as
 JSON, which the Python enrichment layer then turns into a finished report.
 

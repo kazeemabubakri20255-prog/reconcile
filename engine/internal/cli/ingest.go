@@ -16,6 +16,7 @@ var (
 	nmapPath   string
 	nucleiPath string
 	burpPath   string
+	zapPath    string
 	outPath    string
 	noDedup    bool
 )
@@ -27,7 +28,7 @@ var ingestCmd = &cobra.Command{
 into the shared Finding shape, merges duplicates reported by more than one
 tool, and writes a single JSON document.
 
-At least one input (--nmap, --nuclei or --burp) is required. Output goes to --out, or
+At least one input (--nmap, --nuclei, --burp or --zap) is required. Output goes to --out, or
 to stdout when --out is omitted. Pass --no-dedup to see the raw findings before
 merging.`,
 	RunE: runIngest,
@@ -37,14 +38,15 @@ func init() {
 	ingestCmd.Flags().StringVar(&nmapPath, "nmap", "", "path to an Nmap XML file (-oX)")
 	ingestCmd.Flags().StringVar(&nucleiPath, "nuclei", "", "path to a Nuclei JSON/JSONL file")
 	ingestCmd.Flags().StringVar(&burpPath, "burp", "", "path to a Burp Suite issues XML export")
+	ingestCmd.Flags().StringVar(&zapPath, "zap", "", "path to a ZAP Traditional JSON report (-J)")
 	ingestCmd.Flags().StringVarP(&outPath, "out", "o", "", "output file (default: stdout)")
 	ingestCmd.Flags().BoolVar(&noDedup, "no-dedup", false, "skip merging duplicate findings")
 	rootCmd.AddCommand(ingestCmd)
 }
 
 func runIngest(cmd *cobra.Command, args []string) error {
-	if nmapPath == "" && nucleiPath == "" && burpPath == "" {
-		return fmt.Errorf("provide at least one input: --nmap, --nuclei and/or --burp")
+	if nmapPath == "" && nucleiPath == "" && burpPath == "" && zapPath == "" {
+		return fmt.Errorf("provide at least one input: --nmap, --nuclei, --burp and/or --zap")
 	}
 
 	var findings []model.Finding
@@ -69,6 +71,15 @@ func runIngest(cmd *cobra.Command, args []string) error {
 
 	if burpPath != "" {
 		r, err := ingest.ParseBurp(burpPath)
+		if err != nil {
+			return err
+		}
+		findings = append(findings, r.Findings...)
+		aliases = append(aliases, r.HostAliases...)
+	}
+
+	if zapPath != "" {
+		r, err := ingest.ParseZAP(zapPath)
 		if err != nil {
 			return err
 		}

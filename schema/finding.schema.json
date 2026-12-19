@@ -40,7 +40,7 @@
         "required": ["source_tool", "reference"],
         "additionalProperties": false,
         "properties": {
-          "source_tool": { "type": "string", "enum": ["nmap", "nuclei", "burp"] },
+          "source_tool": { "type": "string", "enum": ["nmap", "nuclei", "burp", "zap"] },
           "reference": {
             "type": "string",
             "description": "Tool-specific locator, e.g. a Nuclei template-id or an Nmap script name."
