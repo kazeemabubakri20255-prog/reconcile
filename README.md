@@ -6,28 +6,30 @@
 enriched report — with a MITRE ATT&CK mapping and a blue-team detection section
 for every finding.**
 
-Pentesters spend hours after an engagement stitching together Nmap, Nuclei and
-Burp output by hand, chasing down CVE and CVSS details, and writing the same
+Pentesters spend hours after an engagement stitching together Nmap, Nuclei,
+Burp and ZAP output by hand, chasing down CVE and CVSS details, and writing the same
 remediation advice again and again. Reconcile does that assembly line
 automatically:
 
 ```
   nmap.xml  ─┐
-  nuclei.json ┼──▶  [ Go engine ]  ──▶  findings.json  ──▶  [ Python layer ]  ──▶  report.html
-  burp.xml  ─┘        ingest           (shared contract)      enrich + render
+  nuclei.json ┤
+  burp.xml   ├──▶  [ Go engine ]  ──▶  findings.json  ──▶  [ Python layer ]  ──▶  report.html
+  zap.json  ─┘        ingest           (shared contract)      enrich + render
                       normalize
                       deduplicate
 ```
 
-The engine reads **Nmap XML**, **Nuclei JSON** and **Burp Suite issue XML**.
+The engine reads **Nmap XML**, **Nuclei JSON**, **Burp Suite issue XML** and **ZAP's Traditional JSON report**.
 
 ## What the report looks like
 
-Three raw scan files in, one report out. The sample below is generated from the
+Four raw scan files in, one report out. The sample below is generated from the
 fictional scans in [`samples/scans/`](samples/scans) — the same vulnerability
 reported by both Nmap and Nuclei is merged into a single finding that keeps the
 highest severity and the evidence from both tools, and Burp's web findings sit
-under the same host even though Nmap named it by IP.
+under the same host even though Nmap named it by IP. Burp and ZAP both flag the
+same outdated jQuery under different names; the shared CVEs make it one finding.
 
 ![Reconcile report preview](docs/report-preview.png)
 
@@ -46,6 +48,7 @@ pip install -r enrich/requirements.txt   # or: pip install pydantic typer jinja2
     --nmap samples/scans/nmap-sample.xml \
     --nuclei samples/scans/nuclei-sample.jsonl \
     --burp samples/scans/burp-sample.xml \
+    --zap samples/scans/zap-sample.json \
     -o report.html
 ```
 
@@ -61,7 +64,7 @@ Each stage can also be run on its own:
 
 ```bash
 # Ingest + deduplicate (Go) -> normalized findings JSON
-engine/reconcile ingest --nmap scan.xml --nuclei scan.jsonl --burp issues.xml -o findings.json
+engine/reconcile ingest --nmap scan.xml --nuclei scan.jsonl --burp issues.xml --zap zap.json -o findings.json
 
 # Enrich with ATT&CK + reconciled severity + blue-team guidance (Python)
 reconcile-enrich enrich --in findings.json -o enriched.json
@@ -117,7 +120,7 @@ shape:
 - **Untrusted scan text is escaped** in the HTML report, so a crafted hostname
   or banner can't inject markup.
 - **Scanner guidance is kept.** When a tool supplies its own remediation (Burp
-  usually does), that text is used; the knowledge base fills in only what's missing.
+  and ZAP usually do), that text is used; the knowledge base fills in only what's missing.
 
 ### SARIF and GitHub code scanning
 
@@ -156,6 +159,27 @@ host, path, location, severity, confidence, advisory text and CWE classification
 - The XML is parsed with Go's `encoding/xml`, which never resolves external
   entities, so a malicious export can't read local files (a test covers this).
 
+### ZAP input
+
+ZAP is the free, open-source alternative to Burp. Reconcile reads its **Traditional JSON report**:
+what `zap-baseline.py`, `zap-full-scan.py` and `zap-api-scan.py` write with `-J`, or the
+"Traditional JSON Report" template in the desktop app and the Automation Framework.
+
+```bash
+docker run --rm -v "$PWD:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
+    zap-baseline.py -t https://staging.example.com -J zap.json
+./scripts/reconcile-report.sh --zap zap.json -o report.html
+```
+
+- ZAP groups results by **alert type**, so one finding covers every URL an alert fired on. The
+  evidence lists the first five (`seen on 14 URLs: GET https://…, … and 9 more`).
+- Risk `3/2/1/0` becomes high, medium, low and info. Alerts with confidence **False Positive** are
+  skipped, and the confidence is kept as a tag (`confidence:high`), with the plugin ID (`zap-plugin:10038`).
+- The CWE, ZAP's solution and its references are kept; CVEs in the alert text are extracted, so a
+  ZAP finding merges with the same issue from Burp or Nuclei.
+- **Each URL's `evidence` and `attack` values are never read.** For alerts like
+  "Session Management Response Identified", the evidence is the session token itself.
+
 ## Tests
 
 ```bash
@@ -174,6 +198,7 @@ CI runs the Go tests, the Python tests on 3.11 to 3.13, and the whole pipeline o
 - [x] **Phase 6 — Render** · Markdown → polished HTML report
 - [x] **Phase 7 — Polish** · sample report, one-command wrapper, docs
 - [x] **Burp Suite XML ingest** · web findings with CWE mapping and Burp's own remediation
+- [x] **ZAP Traditional JSON ingest** · grouped alerts, risk and confidence mapping, merges with Burp on shared CVEs
 - [x] **SARIF 2.1.0 export** · for GitHub code scanning, validated against the schema in CI
 - [ ] *Next:* live CVSS/EPSS backfill
 

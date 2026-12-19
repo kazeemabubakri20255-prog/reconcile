@@ -54,8 +54,10 @@ jobs:
       - run: make demo 2>&1 | tee demo.log
       - name: The sample report has every finding and its blue-team section
         run: |
-          grep -q "rendered 10 findings" demo.log
+          grep -q "rendered 14 findings" demo.log
           grep -q "Cross-site scripting (reflected)" samples/report.html   # a Burp finding
+          grep -q "Content Security Policy (CSP) Header Not Set" samples/report.html   # a ZAP finding
+          ! grep -q "s3ss10n-T0KEN" samples/report.html samples/report.sarif   # ZAP evidence values stay out
       - name: The SARIF output matches the SARIF 2.1.0 schema
         run: |
           pip install jsonschema

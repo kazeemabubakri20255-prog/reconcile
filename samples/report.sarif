@@ -6,32 +6,35 @@
       "tool": {
         "driver": {
           "name": "Reconcile",
-          "semanticVersion": "0.2.0",
+          "semanticVersion": "0.3.0",
           "informationUri": "https://github.com/kazeemabubakri20255-prog/reconcile",
           "rules": [
             {
               "id": "CVE-2020-11022",
-              "name": "Vulnerable JavaScript dependency",
+              "name": "Vulnerable JS Library",
               "shortDescription": {
-                "text": "Vulnerable JavaScript dependency"
+                "text": "Vulnerable JS Library"
               },
               "fullDescription": {
-                "text": "We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.\n\nThe use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities."
+                "text": "The identified library appears to be vulnerable.\n\nThe identified library jquery, version 3.4.1 is vulnerable.\n\nCVE-2020-11022\n\nCVE-2020-11023\n\nReferences:\nhttps://github.com/jquery/jquery/issues/2432\n\nhttps://nvd.nist.gov/vuln/detail/CVE-2020-11022"
               },
               "help": {
-                "text": "We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.\n\nThe use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities.\n\n**Remediation**\n\nUpgrade jQuery to 3.5.0 or later.\n\nDevelop a patch-management strategy for third-party components.\n\n**Detection**\n\nRun software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version.",
-                "markdown": "We observed a vulnerable JavaScript library: jQuery 3.4.1, affected by CVE-2020-11022 and cve-2020-11023.\n\nThe use of third-party JavaScript libraries can introduce a range of DOM-based vulnerabilities.\n\n**Remediation**\n\nUpgrade jQuery to 3.5.0 or later.\n\nDevelop a patch-management strategy for third-party components.\n\n**Detection**\n\nRun software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version."
+                "text": "The identified library appears to be vulnerable.\n\nThe identified library jquery, version 3.4.1 is vulnerable.\n\nCVE-2020-11022\n\nCVE-2020-11023\n\nReferences:\nhttps://github.com/jquery/jquery/issues/2432\n\nhttps://nvd.nist.gov/vuln/detail/CVE-2020-11022\n\n**Remediation**\n\nUpgrade to the latest version of the affected library.\n\n**Detection**\n\nRun software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version.",
+                "markdown": "The identified library appears to be vulnerable.\n\nThe identified library jquery, version 3.4.1 is vulnerable.\n\nCVE-2020-11022\n\nCVE-2020-11023\n\nReferences:\nhttps://github.com/jquery/jquery/issues/2432\n\nhttps://nvd.nist.gov/vuln/detail/CVE-2020-11022\n\n**Remediation**\n\nUpgrade to the latest version of the affected library.\n\n**Detection**\n\nRun software composition analysis in CI (npm audit, Dependabot or OWASP Dependency-Check) and fail builds that add a library with a known vulnerability. Keep an inventory (SBOM) of third-party code each site serves, so a new advisory can be matched to the sites that ship the affected version."
               },
               "defaultConfiguration": {
-                "level": "note"
+                "level": "warning"
               },
               "properties": {
                 "tags": [
                   "security",
                   "external/cwe/cwe-1104",
-                  "confidence:tentative"
+                  "external/cwe/cwe-1395",
+                  "confidence:tentative",
+                  "confidence:medium",
+                  "zap-plugin:10003"
                 ],
-                "security-severity": "2.5"
+                "security-severity": "5.5"
               },
               "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2020-11022"
             },
@@ -65,6 +68,32 @@
                 "security-severity": "9.8"
               },
               "helpUri": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773"
+            },
+            {
+              "id": "RECONCILE-content-security-policy-csp-header-not-set",
+              "name": "Content Security Policy (CSP) Header Not Set",
+              "shortDescription": {
+                "text": "Content Security Policy (CSP) Header Not Set"
+              },
+              "fullDescription": {
+                "text": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks.\n\nReferences:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
+              },
+              "help": {
+                "text": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks.\n\nReferences:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP\n\n**Remediation**\n\nEnsure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\n\n**Detection**\n\nRun a header scan in CI and on a schedule against production, and alert when Content-Security-Policy is missing or changes. Once a policy is in place, collect its violation reports (report-to) and watch for sudden spikes, which point to injected scripts or a broken deployment.",
+                "markdown": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks.\n\nReferences:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP\n\n**Remediation**\n\nEnsure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.\n\n**Detection**\n\nRun a header scan in CI and on a schedule against production, and alert when Content-Security-Policy is missing or changes. Once a policy is in place, collect its violation reports (report-to) and watch for sudden spikes, which point to injected scripts or a broken deployment."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-693",
+                  "confidence:high",
+                  "zap-plugin:10038"
+                ],
+                "security-severity": "5.5"
+              }
             },
             {
               "id": "RECONCILE-cookie-without-httponly-flag-set",
@@ -116,6 +145,58 @@
                   "confidence:certain"
                 ],
                 "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "RECONCILE-directory-browsing",
+              "name": "Directory Browsing",
+              "shortDescription": {
+                "text": "Directory Browsing"
+              },
+              "fullDescription": {
+                "text": "It is possible to view the directory listing. Directory listing may reveal hidden scripts, include files, backup source files, etc. which can be accessed to read sensitive information.\n\nReferences:\nhttps://httpd.apache.org/docs/mod/core.html#options"
+              },
+              "help": {
+                "text": "It is possible to view the directory listing. Directory listing may reveal hidden scripts, include files, backup source files, etc. which can be accessed to read sensitive information.\n\nReferences:\nhttps://httpd.apache.org/docs/mod/core.html#options\n\n**Remediation**\n\nDisable directory browsing. If this is required, make sure the listed files does not induce risks.\n\n**Detection**\n\nSearch access logs for requests to paths ending in / that return 200 with a listing page (titles such as 'Index of /'), and alert on downloads of backup or archive files (.zip, .bak, .sql, .tar.gz) from them. A scheduled crawl for listing pages catches new ones.",
+                "markdown": "It is possible to view the directory listing. Directory listing may reveal hidden scripts, include files, backup source files, etc. which can be accessed to read sensitive information.\n\nReferences:\nhttps://httpd.apache.org/docs/mod/core.html#options\n\n**Remediation**\n\nDisable directory browsing. If this is required, make sure the listed files does not induce risks.\n\n**Detection**\n\nSearch access logs for requests to paths ending in / that return 200 with a listing page (titles such as 'Index of /'), and alert on downloads of backup or archive files (.zip, .bak, .sql, .tar.gz) from them. A scheduled crawl for listing pages catches new ones."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-548",
+                  "confidence:medium",
+                  "zap-plugin:0"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "RECONCILE-missing-anti-clickjacking-header",
+              "name": "Missing Anti-clickjacking Header",
+              "shortDescription": {
+                "text": "Missing Anti-clickjacking Header"
+              },
+              "fullDescription": {
+                "text": "The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.\n\nReferences:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options"
+              },
+              "help": {
+                "text": "The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.\n\nReferences:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options\n\n**Remediation**\n\nModern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.\n\n**Detection**\n\nCheck response headers with a scheduled header scan and alert when pages that perform actions (account settings, payments, logins) can be framed: no frame-ancestors in the CSP and no X-Frame-Options. Referer headers in access logs that point to unknown sites on those pages can show a page being framed.",
+                "markdown": "The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.\n\nReferences:\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options\n\n**Remediation**\n\nModern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.\n\n**Detection**\n\nCheck response headers with a scheduled header scan and alert when pages that perform actions (account settings, payments, logins) can be framed: no frame-ancestors in the CSP and no X-Frame-Options. Referer headers in access logs that point to unknown sites on those pages can show a page being framed."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-1021",
+                  "confidence:medium",
+                  "zap-plugin:10020"
+                ],
+                "security-severity": "5.5"
               }
             },
             {
@@ -214,6 +295,31 @@
               }
             },
             {
+              "id": "RECONCILE-session-management-response-identified",
+              "name": "Session Management Response Identified",
+              "shortDescription": {
+                "text": "Session Management Response Identified"
+              },
+              "fullDescription": {
+                "text": "The given response has been identified as containing a session management token.\n\ncookie:session\n\nReferences:\nhttps://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id"
+              },
+              "help": {
+                "text": "The given response has been identified as containing a session management token.\n\ncookie:session\n\nReferences:\nhttps://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id\n\n**Remediation**\n\nThis is an informational alert rather than a vulnerability and so there is nothing to fix.\n\n**Detection**\n\nEnsure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset.",
+                "markdown": "The given response has been identified as containing a session management token.\n\ncookie:session\n\nReferences:\nhttps://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id\n\n**Remediation**\n\nThis is an informational alert rather than a vulnerability and so there is nothing to fix.\n\n**Detection**\n\nEnsure logs from the affected host and service are collected centrally so this issue can be monitored, and add an alert for access patterns that are abnormal for this asset."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "confidence:medium",
+                  "zap-plugin:10112"
+                ],
+                "security-severity": "0.0"
+              }
+            },
+            {
               "id": "RECONCILE-strict-transport-security-not-enforced",
               "name": "Strict transport security not enforced",
               "shortDescription": {
@@ -267,7 +373,7 @@
         }
       },
       "properties": {
-        "generatedBy": "reconcile-engine/0.1.0",
+        "generatedBy": "reconcile-engine/0.2.0",
         "schemaVersion": "1.0"
       },
       "results": [
@@ -383,6 +489,183 @@
           }
         },
         {
+          "ruleId": "RECONCILE-directory-browsing",
+          "level": "warning",
+          "message": {
+            "text": "Directory Browsing on http://10.10.10.6:8080/backups/ (reported by zap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "10.10.10.6",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "http://10.10.10.6:8080/backups/"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "272ca17cc1b1"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "http://10.10.10.6:8080/backups/",
+            "cve": [],
+            "cwe": [
+              "CWE-548"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "zap",
+                "reference": "Directory Browsing [0-1]",
+                "detail": "GET http://10.10.10.6:8080/backups/ (confidence: medium)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-content-security-policy-csp-header-not-set",
+          "level": "warning",
+          "message": {
+            "text": "Content Security Policy (CSP) Header Not Set on https://web.example.com/ (reported by zap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "5472c4346807"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "https://web.example.com/",
+            "cve": [],
+            "cwe": [
+              "CWE-693"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "zap",
+                "reference": "Content Security Policy (CSP) Header Not Set [10038-1]",
+                "detail": "seen on 14 URLs: GET https://web.example.com/, GET https://web.example.com/login, GET https://web.example.com/search?q=shoes, GET https://web.example.com/account, GET https://web.example.com/cart and 9 more (confidence: high)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-missing-anti-clickjacking-header",
+          "level": "warning",
+          "message": {
+            "text": "Missing Anti-clickjacking Header on https://web.example.com/account (reported by zap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/account"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "19b888c5b0fb"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "https://web.example.com/account",
+            "cve": [],
+            "cwe": [
+              "CWE-1021"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "zap",
+                "reference": "Missing Anti-clickjacking Header [10020-1]",
+                "detail": "GET https://web.example.com/account [x-frame-options] (confidence: medium)"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "CVE-2020-11022",
+          "level": "warning",
+          "message": {
+            "text": "Vulnerable JS Library on https://web.example.com/static/js/jquery-3.4.1.min.js (reported by burp, zap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/static/js/jquery-3.4.1.min.js"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "76b7c90ac36e"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "https://web.example.com/static/js/jquery-3.4.1.min.js",
+            "cve": [
+              "CVE-2020-11022",
+              "CVE-2020-11023"
+            ],
+            "cwe": [
+              "CWE-1104",
+              "CWE-1395"
+            ],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "burp",
+                "reference": "Vulnerable JavaScript dependency",
+                "detail": "/static/js/jquery-3.4.1.min.js (confidence: tentative)"
+              },
+              {
+                "tool": "zap",
+                "reference": "Vulnerable JS Library [10003]",
+                "detail": "GET https://web.example.com/static/js/jquery-3.4.1.min.js (confidence: medium)"
+              }
+            ]
+          }
+        },
+        {
           "ruleId": "RECONCILE-mysql-native-password-authentication-exposed",
           "level": "note",
           "message": {
@@ -461,51 +744,6 @@
                 "tool": "burp",
                 "reference": "Cookie without HttpOnly flag set",
                 "detail": "/login (confidence: firm)"
-              }
-            ]
-          }
-        },
-        {
-          "ruleId": "CVE-2020-11022",
-          "level": "note",
-          "message": {
-            "text": "Vulnerable JavaScript dependency on https://web.example.com/static/js/jquery-3.4.1.min.js (reported by burp)"
-          },
-          "locations": [
-            {
-              "logicalLocations": [
-                {
-                  "name": "web.example.com",
-                  "kind": "host"
-                }
-              ],
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "https://web.example.com/static/js/jquery-3.4.1.min.js"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "reconcileFindingId/v1": "48aedcc3be23"
-          },
-          "properties": {
-            "severity": "low",
-            "target": "https://web.example.com/static/js/jquery-3.4.1.min.js",
-            "cve": [
-              "CVE-2020-11022",
-              "CVE-2020-11023"
-            ],
-            "cwe": [
-              "CWE-1104"
-            ],
-            "attack": [],
-            "cvss": null,
-            "evidence": [
-              {
-                "tool": "burp",
-                "reference": "Vulnerable JavaScript dependency",
-                "detail": "/static/js/jquery-3.4.1.min.js (confidence: tentative)"
               }
             ]
           }
@@ -636,6 +874,46 @@
                 "tool": "nmap",
                 "reference": "port-scan",
                 "detail": "OpenSSH 8.2p1 Ubuntu protocol 2.0"
+              }
+            ]
+          }
+        },
+        {
+          "ruleId": "RECONCILE-session-management-response-identified",
+          "level": "note",
+          "message": {
+            "text": "Session Management Response Identified on https://web.example.com/login (reported by zap)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "web.example.com",
+                  "kind": "host"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://web.example.com/login"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "reconcileFindingId/v1": "690126c20d24"
+          },
+          "properties": {
+            "severity": "info",
+            "target": "https://web.example.com/login",
+            "cve": [],
+            "cwe": [],
+            "attack": [],
+            "cvss": null,
+            "evidence": [
+              {
+                "tool": "zap",
+                "reference": "Session Management Response Identified [10112]",
+                "detail": "POST https://web.example.com/login [session] (confidence: medium)"
               }
             ]
           }

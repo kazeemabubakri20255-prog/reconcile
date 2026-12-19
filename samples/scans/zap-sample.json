@@ -1,0 +1,174 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.16.1",
+  "@generated": "Sat, 19 Dec 2026 19:12:40",
+  "created": "2026-12-19T18:12:40.512301Z",
+  "_note": "Fictional sample export for Reconcile's tests: every host, path and value is made up.",
+  "insights": [
+    {
+      "level": "Info",
+      "reason": "Informational",
+      "site": "https://web.example.com",
+      "key": "insight.endpoint.total",
+      "description": "Percentage of endpoints with method GET",
+      "statistic": "100"
+    }
+  ],
+  "site": [
+    {
+      "@name": "https://web.example.com",
+      "@host": "web.example.com",
+      "@port": "443",
+      "@ssl": "true",
+      "alerts": [
+        {
+          "pluginid": "10003",
+          "alertRef": "10003",
+          "alert": "Vulnerable JS Library",
+          "name": "Vulnerable JS Library",
+          "riskcode": "2",
+          "confidence": "2",
+          "riskdesc": "Medium (Medium)",
+          "desc": "<p>The identified library appears to be vulnerable.</p>",
+          "instances": [
+            {
+              "uri": "https://web.example.com/static/js/jquery-3.4.1.min.js",
+              "nodeName": "https://web.example.com/static/js/jquery-3.4.1.min.js",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": "jquery-3.4.1.min.js",
+              "otherinfo": ""
+            }
+          ],
+          "count": "1",
+          "systemic": false,
+          "solution": "<p>Upgrade to the latest version of the affected library.</p>",
+          "otherinfo": "<p>The identified library jquery, version 3.4.1 is vulnerable.</p><p>CVE-2020-11022</p><p>CVE-2020-11023</p>",
+          "reference": "<p>https://github.com/jquery/jquery/issues/2432</p><p>https://nvd.nist.gov/vuln/detail/CVE-2020-11022</p>",
+          "cweid": "1395",
+          "wascid": "-1",
+          "sourceid": "3"
+        },
+        {
+          "pluginid": "10038",
+          "alertRef": "10038-1",
+          "alert": "Content Security Policy (CSP) Header Not Set",
+          "name": "Content Security Policy (CSP) Header Not Set",
+          "riskcode": "2",
+          "confidence": "3",
+          "riskdesc": "Medium (High)",
+          "desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks.</p>",
+          "instances": [
+            {"uri": "https://web.example.com/", "nodeName": "https://web.example.com/", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"uri": "https://web.example.com/login", "nodeName": "https://web.example.com/login", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"uri": "https://web.example.com/search?q=shoes", "nodeName": "https://web.example.com/search (q)", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"uri": "https://web.example.com/account", "nodeName": "https://web.example.com/account", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"uri": "https://web.example.com/cart", "nodeName": "https://web.example.com/cart", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""},
+            {"uri": "https://web.example.com/help", "nodeName": "https://web.example.com/help", "method": "GET", "param": "", "attack": "", "evidence": "", "otherinfo": ""}
+          ],
+          "count": "14",
+          "systemic": true,
+          "solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+          "otherinfo": "",
+          "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p>",
+          "cweid": "693",
+          "wascid": "15",
+          "sourceid": "3"
+        },
+        {
+          "pluginid": "10020",
+          "alertRef": "10020-1",
+          "alert": "Missing Anti-clickjacking Header",
+          "name": "Missing Anti-clickjacking Header",
+          "riskcode": "2",
+          "confidence": "2",
+          "riskdesc": "Medium (Medium)",
+          "desc": "<p>The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.</p>",
+          "instances": [
+            {"uri": "https://web.example.com/account", "nodeName": "https://web.example.com/account", "method": "GET", "param": "x-frame-options", "attack": "", "evidence": "", "otherinfo": ""}
+          ],
+          "count": "1",
+          "systemic": false,
+          "solution": "<p>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.</p>",
+          "otherinfo": "",
+          "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options</p>",
+          "cweid": "1021",
+          "wascid": "15",
+          "sourceid": "3"
+        },
+        {
+          "pluginid": "10112",
+          "alertRef": "10112",
+          "alert": "Session Management Response Identified",
+          "name": "Session Management Response Identified",
+          "riskcode": "0",
+          "confidence": "2",
+          "riskdesc": "Informational (Medium)",
+          "desc": "<p>The given response has been identified as containing a session management token.</p>",
+          "instances": [
+            {"uri": "https://web.example.com/login", "nodeName": "https://web.example.com/login", "method": "POST", "param": "session", "attack": "", "evidence": "s3ss10n-T0KEN-do-not-copy", "otherinfo": "cookie:session"}
+          ],
+          "count": "1",
+          "systemic": false,
+          "solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+          "otherinfo": "<p>cookie:session</p>",
+          "reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id</p>",
+          "cweid": "-1",
+          "wascid": "-1",
+          "sourceid": "3"
+        },
+        {
+          "pluginid": "40018",
+          "alertRef": "40018",
+          "alert": "SQL Injection",
+          "name": "SQL Injection",
+          "riskcode": "3",
+          "confidence": "0",
+          "riskdesc": "High (False Positive)",
+          "desc": "<p>SQL injection may be possible.</p>",
+          "instances": [
+            {"uri": "https://web.example.com/search?q=shoes%27", "nodeName": "https://web.example.com/search (q)", "method": "GET", "param": "q", "attack": "shoes'", "evidence": "", "otherinfo": ""}
+          ],
+          "count": "1",
+          "systemic": false,
+          "solution": "<p>Use prepared statements.</p>",
+          "otherinfo": "",
+          "reference": "",
+          "cweid": "89",
+          "wascid": "19",
+          "sourceid": "1"
+        }
+      ]
+    },
+    {
+      "@name": "http://10.10.10.6:8080",
+      "@host": "10.10.10.6",
+      "@port": "8080",
+      "@ssl": "false",
+      "alerts": [
+        {
+          "pluginid": "0",
+          "alertRef": "0-1",
+          "alert": "Directory Browsing",
+          "name": "Directory Browsing",
+          "riskcode": "2",
+          "confidence": "2",
+          "riskdesc": "Medium (Medium)",
+          "desc": "<p>It is possible to view the directory listing. Directory listing may reveal hidden scripts, include files, backup source files, etc. which can be accessed to read sensitive information.</p>",
+          "instances": [
+            {"uri": "http://10.10.10.6:8080/backups/", "nodeName": "http://10.10.10.6:8080/backups/", "method": "GET", "param": "", "attack": "http://10.10.10.6:8080/backups/", "evidence": "Parent Directory", "otherinfo": ""}
+          ],
+          "count": "1",
+          "systemic": false,
+          "solution": "<p>Disable directory browsing. If this is required, make sure the listed files does not induce risks.</p>",
+          "otherinfo": "",
+          "reference": "<p>https://httpd.apache.org/docs/mod/core.html#options</p>",
+          "cweid": "548",
+          "wascid": "48",
+          "sourceid": "1"
+        }
+      ]
+    }
+  ]
+}
