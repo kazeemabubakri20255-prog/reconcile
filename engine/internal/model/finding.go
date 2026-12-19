@@ -46,6 +46,7 @@ const (
 	ToolNmap   SourceTool = "nmap"
 	ToolNuclei SourceTool = "nuclei"
 	ToolBurp   SourceTool = "burp"
+	ToolZAP    SourceTool = "zap"
 )
 
 // Target is what a finding is about: a host, and optionally a port/service/url.

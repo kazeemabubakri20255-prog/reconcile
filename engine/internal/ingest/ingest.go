@@ -1,5 +1,5 @@
 // Package ingest reads machine-readable scanner output (Nmap XML, Nuclei JSON,
-// Burp Suite issues XML) and normalizes every result into the shared model.Finding shape.
+// Burp Suite issues XML, ZAP Traditional JSON) and normalizes every result into the shared model.Finding shape.
 package ingest
 
 import (
