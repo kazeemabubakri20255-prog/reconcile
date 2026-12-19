@@ -67,7 +67,7 @@ jobs:
           import json, jsonschema
           log = json.load(open("samples/report.sarif"))
           jsonschema.validate(log, json.load(open("sarif-schema.json")))
-          assert len(log["runs"][0]["results"]) == 10
+          assert len(log["runs"][0]["results"]) == 14
           print("SARIF valid:", len(log["runs"][0]["results"]), "results")
           PY
           grep -qi "detection" samples/report.html
