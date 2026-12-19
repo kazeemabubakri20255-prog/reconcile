@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "note": "Curated blue-team guidance keyed to finding type. Each entry gives how a SOC detects the issue and how to remediate it. Matched most-specific first: ATT&CK technique, then CWE, tag, service, any open service, then a safe default. Extend by adding entries.",
   "entries": [
     {
@@ -49,6 +49,24 @@
       "cwe": "CWE-523",
       "detection": "Watch for plain-HTTP requests that reach login or account pages instead of being redirected, in access logs for port 80. Monitor the site's response headers from outside, for example with a scheduled header scan, and alert if Strict-Transport-Security disappears or its max-age drops.",
       "remediation": "Redirect every HTTP request to HTTPS and send Strict-Transport-Security on HTTPS responses with a max-age of at least one year (31536000) and includeSubDomains once every subdomain serves HTTPS. Consider HSTS preloading after that."
+    },
+    {
+      "id": "cwe693-no-csp",
+      "cwe": "CWE-693",
+      "detection": "Run a header scan in CI and on a schedule against production, and alert when Content-Security-Policy is missing or changes. Once a policy is in place, collect its violation reports (report-to) and watch for sudden spikes, which point to injected scripts or a broken deployment.",
+      "remediation": "Send a Content-Security-Policy header on every HTML response. Start from default-src 'self', list the script, style and image sources the site really uses, and avoid 'unsafe-inline' and 'unsafe-eval' for scripts (use nonces or hashes instead). Roll it out first as Content-Security-Policy-Report-Only to find what would break, then enforce it."
+    },
+    {
+      "id": "cwe1021-clickjacking",
+      "cwe": "CWE-1021",
+      "detection": "Check response headers with a scheduled header scan and alert when pages that perform actions (account settings, payments, logins) can be framed: no frame-ancestors in the CSP and no X-Frame-Options. Referer headers in access logs that point to unknown sites on those pages can show a page being framed.",
+      "remediation": "Send Content-Security-Policy: frame-ancestors 'none' (or 'self' if the site frames its own pages), and X-Frame-Options: DENY or SAMEORIGIN for older browsers. Set it once in the web server or framework so every page gets it."
+    },
+    {
+      "id": "cwe548-directory-listing",
+      "cwe": "CWE-548",
+      "detection": "Search access logs for requests to paths ending in / that return 200 with a listing page (titles such as 'Index of /'), and alert on downloads of backup or archive files (.zip, .bak, .sql, .tar.gz) from them. A scheduled crawl for listing pages catches new ones.",
+      "remediation": "Turn off automatic directory listing in the web server (Options -Indexes in Apache, autoindex off in nginx). Remove backups, archives and other files that shouldn't be public from the web root rather than relying on hidden paths."
     },
     {
       "id": "any-open-service",

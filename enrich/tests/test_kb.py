@@ -59,6 +59,9 @@ def test_web_application_cwes_get_specific_guidance():
         "CWE-1004": "HttpOnly",
         "CWE-1104": "software composition analysis",
         "CWE-523": "Strict-Transport-Security",
+        "CWE-693": "Content-Security-Policy",
+        "CWE-1021": "frame-ancestors",
+        "CWE-548": "Index of /",
     }
     for cwe, expected in cases.items():
         finding = Finding.model_validate(
@@ -74,3 +77,19 @@ def test_web_application_cwes_get_specific_guidance():
         detection, remediation = guidance(finding)
         assert expected in detection, cwe
         assert remediation and "Review the affected component" not in remediation, cwe
+
+
+def test_zap_evidence_is_accepted():
+    from reconcile_enrich.models import Finding, SourceTool
+
+    finding = Finding.model_validate(
+        {
+            "id": "z",
+            "title": "Missing Anti-clickjacking Header",
+            "severity": "medium",
+            "target": {"host": "web.example.com", "port": 443},
+            "evidence": [{"source_tool": "zap", "reference": "Missing Anti-clickjacking Header [10020-1]"}],
+            "cwe_ids": ["CWE-1021"],
+        }
+    )
+    assert finding.evidence[0].source_tool is SourceTool.zap
