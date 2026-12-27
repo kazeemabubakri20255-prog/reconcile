@@ -23,9 +23,5 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["reconcile_enrich"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"reconcile_enrich/data" = "reconcile_enrich/data"
-"reconcile_enrich/templates" = "reconcile_enrich/templates"
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
