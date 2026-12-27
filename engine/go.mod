@@ -1,6 +1,6 @@
 module github.com/kazeemabubakri20255-prog/reconcile/engine
 
-go 1.24.7
+go 1.26.12
 
 require github.com/spf13/cobra v1.10.2
 
