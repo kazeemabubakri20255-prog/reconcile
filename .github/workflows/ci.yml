@@ -40,8 +40,6 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e "enrich[dev]"
       - run: make test-py
-      - name: Known vulnerabilities (pip-audit)
-        run: pip install pip-audit && pip-audit --skip-editable
       - name: Install as a wheel and run outside the repo
         run: |
           python -m venv /tmp/wheel-env
@@ -49,6 +47,11 @@ jobs:
           cd /tmp
           /tmp/wheel-env/bin/reconcile-enrich enrich --in "$GITHUB_WORKSPACE/samples/findings.json" --out e.json
           /tmp/wheel-env/bin/reconcile-enrich render --in e.json --out r.html
+      - name: Known vulnerabilities in the enrichment layer's dependencies (pip-audit)
+        run: |
+          /tmp/wheel-env/bin/pip freeze --exclude reconcile-enrich > /tmp/deps.txt
+          pip install pip-audit
+          pip-audit -r /tmp/deps.txt
 
   pipeline:
     name: End-to-end report
